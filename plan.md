@@ -226,6 +226,11 @@ Las decisiones tomadas figuran como **Aprobada**. Alonso decidió cada punto, y 
 | I3 | ¿En qué idioma se escribe el código? | Español para el dominio, todo en inglés | Español, sin preguntarlo | **Aprobada: español para el dominio** y términos técnicos en inglés |
 | I4 | ¿Qué reglas de clean code se aplican y cómo se vigilan? | Reglas acordadas con formato automático, solo revisión manual | No lo definía | **Aprobada: reglas de la sección 12**, con formato automático comprobado en cada construcción |
 | I5 | ¿Qué patrones de diseño se usan? | Solo donde resuelven un problema concreto, catálogo amplio | Usados sin nombrarlos | **Aprobada: solo donde resuelven un problema concreto** (sección 12) |
+| **Bloque J** | **Detalles acordados al construir** | | | |
+| J1 | ¿Nombre base de los paquetes? | `cl.urgencia`, uno con el nombre del autor | — | **Aprobada: `cl.urgencia`** y `cl.camas` para el simulador (T1) |
+| J2 | ¿Estilo del formato automático? | Palantir, Google | — | **Aprobada: Palantir**, con Spotless (T1) |
+| J3 | ¿Puertos? | — | — | **Aprobada: 8080** para urgencia y **8081** para camas, configurables (T1) |
+| J4 | ¿Versión de Gradle? | — | — | **Aprobada: 9.9.4** (T1) |
 
 ## 8. Riesgos
 

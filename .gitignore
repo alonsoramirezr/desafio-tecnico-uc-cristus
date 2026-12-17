@@ -1,0 +1,13 @@
+# Construcción
+.gradle/
+.kotlin/
+build/
+
+# Configuración local y secretos (H4)
+.env
+
+# Editores y sistema
+.idea/
+*.iml
+.vscode/
+.DS_Store
