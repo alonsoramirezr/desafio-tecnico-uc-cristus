@@ -10,13 +10,13 @@
 3. Una tarea termina cuando su verificación pasa, se releyó el requisito que cumple y el código sigue las convenciones de la sección 12 de `plan.md`.
 4. Si aparece una decisión nueva, se detiene la tarea, Alonso decide y se actualiza `spec.md` o `plan.md` antes de seguir.
 5. Alonso revisa y aprueba cada tarea antes de pasar a la siguiente.
-6. Cada tarea aprobada es un commit. Nada se sube a GitHub salvo que Alonso lo pida.
+6. Cada tarea aprobada es un commit. Alonso hace los commits y maneja las ramas, los merges y las subidas.
 
 🧭 marca las piezas centrales para la defensa: Alonso define su lógica antes de que se escriban.
 
 ## Hito 0: proyecto base
 
-- [ ] **T1.** Crear el proyecto Gradle con sus dos programas, el *wrapper* y `.gitignore`. — B1, B2, B4, B5, G4, G5, A0, I4
+- [x] **T1.** Crear el proyecto Gradle con sus dos programas, el *wrapper* y `.gitignore`. — B1, B2, B4, B5, G4, G5, A0, I4
   - *Verificación:* `./gradlew build` termina bien, falla si el formato no se cumple y ambos programas inician.
 - [ ] **T2.** Configurar GitHub Actions. — F5
   - *Verificación:* el archivo ejecuta `./gradlew build`; se confirma en GitHub cuando Alonso suba los cambios.

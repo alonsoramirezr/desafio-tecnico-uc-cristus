@@ -20,4 +20,4 @@ Leer, en este orden:
 - En las tareas con 🧭 (T6, T7 y T24), Alonso define la lógica antes de que se escriba.
 - Primero la prueba, a partir de la spec, y después el código.
 - Si la spec o el plan resultan equivocados, se corrigen antes que el código.
-- Un commit por tarea aprobada, marcándola en `tasks.md`. No subir nada a GitHub salvo que Alonso lo pida.
+- Alonso hace todos los commits y maneja ramas, merges y subidas a GitHub. Claude no ejecuta ninguna de esas acciones: deja los archivos listos, marca la tarea aprobada en `tasks.md` y sugiere un mensaje de commit.
