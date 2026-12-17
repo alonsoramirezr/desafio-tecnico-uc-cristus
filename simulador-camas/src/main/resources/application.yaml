@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: simulador-camas
+
+server:
+  # Solo acepta conexiones del mismo computador (plan.md, H1).
+  address: 127.0.0.1
+  port: 8081
