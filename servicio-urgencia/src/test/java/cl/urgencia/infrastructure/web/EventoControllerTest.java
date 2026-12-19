@@ -56,10 +56,10 @@ class EventoControllerTest {
     }
 
     @Test
-    void rechazaLosTiposQueTodaviaNoEstanDisponibles() throws Exception {
+    void rechazaUnAltaSinAtencion() throws Exception {
         enviar(evento("EV-4", "PAC-4", "alta"))
                 .andExpect(status().isUnprocessableContent())
-                .andExpect(jsonPath("$.codigo").value("TIPO_NO_DISPONIBLE"));
+                .andExpect(jsonPath("$.codigo").value("EGRESO_SIN_ATENCION"));
     }
 
     @Test

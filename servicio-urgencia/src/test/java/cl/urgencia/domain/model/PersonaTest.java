@@ -14,7 +14,7 @@ class PersonaTest {
 
     @Test
     void alLlegarTodaviaNoTieneTriage() {
-        assertThat(recienLlegada).isEqualTo(new Persona("PAC-1", Estado.LLEGO, LLEGADA, null, null, null));
+        assertThat(recienLlegada).isEqualTo(new Persona("PAC-1", Estado.LLEGO, LLEGADA, null, null, null, LLEGADA));
     }
 
     @Test
@@ -22,12 +22,13 @@ class PersonaTest {
         Result<Persona> result = recienLlegada.registrarTriage(triage("EV-2", Categoria.C3), 7);
 
         assertThat(result)
-                .isEqualTo(Result.ok(new Persona("PAC-1", Estado.EN_ESPERA, LLEGADA, Categoria.C3, TRIAGE, 7L)));
+                .isEqualTo(
+                        Result.ok(new Persona("PAC-1", Estado.EN_ESPERA, LLEGADA, Categoria.C3, TRIAGE, 7L, TRIAGE)));
     }
 
     @Test
     void rechazaUnSegundoTriage() {
-        Persona enEspera = new Persona("PAC-1", Estado.EN_ESPERA, LLEGADA, Categoria.C3, TRIAGE, 7L);
+        Persona enEspera = new Persona("PAC-1", Estado.EN_ESPERA, LLEGADA, Categoria.C3, TRIAGE, 7L, TRIAGE);
 
         Result<Persona> result = enEspera.registrarTriage(triage("EV-3", Categoria.C1), 8);
 

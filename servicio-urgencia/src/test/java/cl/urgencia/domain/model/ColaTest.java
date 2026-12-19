@@ -46,7 +46,8 @@ class ColaTest {
 
     private static Persona persona(
             String pacienteId, Categoria categoria, String llegada, String triage, long ordenTriage) {
-        return new Persona(pacienteId, Estado.EN_ESPERA, hora(llegada), categoria, hora(triage), ordenTriage);
+        return new Persona(
+                pacienteId, Estado.EN_ESPERA, hora(llegada), categoria, hora(triage), ordenTriage, hora(triage));
     }
 
     private static Instant hora(String hora) {

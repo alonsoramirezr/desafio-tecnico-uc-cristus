@@ -46,6 +46,6 @@ class PersonaEnColaTest {
     }
 
     private static Persona persona(Categoria categoria) {
-        return new Persona("PAC-1", Estado.EN_ESPERA, TRIAGE.minusSeconds(720), categoria, TRIAGE, 1L);
+        return new Persona("PAC-1", Estado.EN_ESPERA, TRIAGE.minusSeconds(720), categoria, TRIAGE, 1L, TRIAGE);
     }
 }

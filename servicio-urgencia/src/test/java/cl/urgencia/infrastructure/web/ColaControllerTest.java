@@ -22,7 +22,7 @@ import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-/** Ejemplos E1 a E7 de la spec del slice, con los eventos entregados. Cada prueba parte con la cola vacía. */
+/** Ejemplos E1 a E7 de la spec del slice 1 y la atención completa del slice 2, con los eventos entregados. Cada prueba parte con la cola vacía. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
@@ -107,9 +107,30 @@ class ColaControllerTest {
                 .andExpect(jsonPath("$.codigo").value("TRIAGE_SIN_LLEGADA"));
         enviar("EV-0063")
                 .andExpect(status().isUnprocessableContent())
-                .andExpect(jsonPath("$.motivo").value("alta todavía no está disponible"));
+                .andExpect(jsonPath("$.motivo").value("PAC-201 no está en atención"));
 
         consultar("/api/v1/cola").andExpect(content().string(antes));
+    }
+
+    @Test
+    void quienIniciaSuAtencionSaleDeLaCola() throws Exception {
+        aceptar("EV-0001", "EV-0005", "EV-0034");
+        consultar("/api/v1/cola").andExpect(jsonPath("$.personas").isEmpty());
+
+        aceptar("EV-0063");
+        consultar("/api/v1/cola")
+                .andExpect(jsonPath("$.instante").value("2026-12-16T08:48:00-03:00"))
+                .andExpect(jsonPath("$.personas").isEmpty());
+    }
+
+    @Test
+    void ca4UnAltaAntesDelTriageSeRechazaYNoBloqueaALaPersona() throws Exception {
+        enviar("EV-9001")
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.motivo").value("PAC-240 no está en atención"))
+                .andExpect(jsonPath("$.codigo").value("EGRESO_SIN_ATENCION"));
+
+        aceptar("EV-0104", "EV-0110", "EV-0125", "EV-0130");
     }
 
     @Test

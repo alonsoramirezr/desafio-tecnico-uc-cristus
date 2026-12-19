@@ -55,7 +55,7 @@ Mientras está **en espera**, la persona tiene además una situación de box: *s
 
 - **FR1.** Aceptar `llegada`, `triage` (con categoría 1 a 5), `inicio_atencion` (con box), `alta` y `hospitalizacion`. Todos traen `event_id`, `paciente_id` y `fecha_hora`.
 - **FR2.** Rechazar, con su motivo, un evento de tipo desconocido, con datos faltantes o con valores inválidos. Ignorar los campos que no necesita. *(Decisión D31)*
-- **FR3.** Un `event_id` ya recibido no tiene efecto y se informa como duplicado, aunque la primera vez haya sido rechazado. *(Decisión D10)*
+- **FR3.** Un `event_id` ya recibido no tiene efecto y se informa como duplicado, aunque la primera vez haya sido rechazado; en ese caso se indica el motivo original. Si llega con datos distintos, se rechaza. *(Decisiones D10 y D33)*
 - **FR4.** Rechazar todo evento que no corresponda a una transición de la tabla de estados, sin cambiar el estado de la persona. El rechazo se puede consultar con su motivo.
 - **FR5.** Un rechazo no bloquea a la persona: sus eventos válidos posteriores se procesan normalmente. Una persona egresada no puede volver a ingresar en esta versión. *(Decisión D11)*
 - **FR6.** Si un `inicio_atencion` indica un box que figura ocupado, o distinto del asignado, aceptarlo y registrar una advertencia. *(Decisión D4)*
@@ -172,6 +172,7 @@ CA1 a CA6 vienen del enunciado, CA7 y CA8 de los ejemplos entregados y CA9 de la
 | D30 | Se rechaza una hora que no existió por el cambio de hora | Correrla cambiaría el dato sin que nadie lo note. Se revisa al agregar los relojes (T15) |
 | D31 | Se ignoran los campos que el evento no necesita, y la categoría debe ser un número entero | El otro sistema puede agregar campos sin romper nada, y los datos entregados traen la categoría como número |
 | D32 | La cola muestra la hora de llegada y la de triage | La de triage permite comprobar la espera, y la de llegada explica los empates. Solo con la de llegada, la espera parecería mal calculada |
+| D33 | Un `event_id` ya recibido, pero con datos distintos, se rechaza con un motivo propio | Informarlo como duplicado ocultaría que un evento se perdió. No ocurre en los datos |
 
 ## 10. Preguntas abiertas
 

@@ -22,7 +22,7 @@ public class EventoServiceImpl implements EventoUseCase {
             String eventId, String pacienteId, String tipo, Instant fechaHora, Integer categoria, String box) {
         Result<Evento> evento = Evento.crear(eventId, pacienteId, tipo, fechaHora, categoria, box);
         Result<Persona> result = switch (evento) {
-            case Result.Success<Evento> s -> aplicar(s.value(), tipo);
+            case Result.Success<Evento> s -> aplicar(s.value());
             case Result.Failure<Evento> f -> Result.fail(f.errorMessage(), f.errorCode());
         };
         if (result instanceof Result.Success<Persona>(Persona value)) {
@@ -41,13 +41,13 @@ public class EventoServiceImpl implements EventoUseCase {
         }
     }
 
-    private Result<Persona> aplicar(Evento evento, String tipo) {
+    private Result<Persona> aplicar(Evento evento) {
         return switch (evento) {
             case Evento.Llegada llegada -> aplicarLlegada(llegada);
             case Evento.Triage triage -> aplicarTriage(triage);
-            case Evento.InicioAtencion i -> noDisponible(tipo);
-            case Evento.Alta a -> noDisponible(tipo);
-            case Evento.Hospitalizacion h -> noDisponible(tipo);
+            case Evento.InicioAtencion inicio -> aplicarInicioAtencion(inicio);
+            case Evento.Alta alta -> aplicarEgreso(alta);
+            case Evento.Hospitalizacion hospitalizacion -> aplicarEgreso(hospitalizacion);
         };
     }
 
@@ -66,7 +66,19 @@ public class EventoServiceImpl implements EventoUseCase {
         return persona.get().registrarTriage(triage, urgenciaRepositoryPort.nextOrdenTriage());
     }
 
-    private static Result<Persona> noDisponible(String tipo) {
-        return Result.fail(tipo + " todavía no está disponible", "TIPO_NO_DISPONIBLE");
+    private Result<Persona> aplicarInicioAtencion(Evento.InicioAtencion inicio) {
+        Optional<Persona> persona = urgenciaRepositoryPort.findPersona(inicio.pacienteId());
+        if (persona.isEmpty()) {
+            return Persona.inicioSinTriage(inicio.pacienteId());
+        }
+        return persona.get().iniciarAtencion(inicio);
+    }
+
+    private Result<Persona> aplicarEgreso(Evento egreso) {
+        Optional<Persona> persona = urgenciaRepositoryPort.findPersona(egreso.pacienteId());
+        if (persona.isEmpty()) {
+            return Persona.egresoSinAtencion(egreso.pacienteId());
+        }
+        return persona.get().egresar(egreso.fechaHora());
     }
 }

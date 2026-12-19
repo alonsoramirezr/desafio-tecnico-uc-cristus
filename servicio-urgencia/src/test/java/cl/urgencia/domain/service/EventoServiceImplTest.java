@@ -15,8 +15,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 class EventoServiceImplTest {
 
@@ -98,18 +96,6 @@ class EventoServiceImplTest {
 
         assertThat(errorCode(triage("PAC-1", 9))).isEqualTo("CATEGORIA_INVALIDA");
         assertThat(repository.findEnEspera()).isEmpty();
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"inicio_atencion", "alta", "hospitalizacion"})
-    void rechazaLosEventosQueTodaviaNoEstanDisponibles(String tipo) {
-        llegada("PAC-1");
-        triage("PAC-1", 3);
-
-        Result<Persona> result = service.registrar("EV-3", "PAC-1", tipo, HORA, null, "BOX-1");
-
-        assertThat(result).isEqualTo(Result.fail(tipo + " todavía no está disponible", "TIPO_NO_DISPONIBLE"));
-        assertThat(repository.findEnEspera()).hasSize(1);
     }
 
     @Test
