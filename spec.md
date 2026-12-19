@@ -33,10 +33,10 @@ El jefe de turno de una urgencia ficticia revisa una pizarra y se entera de los 
 
 ## 5. Conceptos
 
-- **Espera:** tiempo desde el triage hasta el inicio de atención. Tener un box asignado no la termina.
+- **Espera:** tiempo desde el triage hasta el inicio de atención. Tener un box asignado no la termina. Se muestra y se compara en minutos completos. *(Decisión D29)*
 - **Categoría original:** la que asignó el triage, de C1 (más grave) a C5 (menos grave).
 - **Categoría efectiva:** la original, o una más grave si hubo escalamiento. Ordena la cola y cuenta para la saturación.
-- **Instante de evaluación:** momento para el que se calculan la cola y las esperas. Se puede indicar, de modo que un mismo conjunto de eventos dé siempre el mismo resultado.
+- **Instante de evaluación:** momento para el que se calculan la cola y las esperas. Se puede indicar, de modo que un mismo conjunto de eventos dé siempre el mismo resultado, pero no puede ser anterior al último evento aceptado. *(Decisión D28)*
 
 ### Estados de una persona
 
@@ -167,6 +167,8 @@ CA1 a CA6 vienen del enunciado, CA7 y CA8 de los ejemplos entregados y CA9 de la
 | D25 | Hay una sola alerta por persona pendiente de box | En una caída de dos horas, una por cada intento daría más de 100 alertas repetidas |
 | D26 | Se incluye seguridad básica: acceso solo local, entradas acotadas, logs sin datos de más y contraseña fuera del repositorio | Son buenas prácticas de bajo costo, aunque el enunciado no las pida |
 | D27 | El log permite seguir un caso de principio a fin por sus identificadores | El historial explica qué pasó con una persona; el log, cómo está funcionando el sistema |
+| D28 | No se puede consultar la cola en un instante anterior al último evento aceptado | Se guarda el estado actual. Con los datos hasta las 12:00, la cola de las 09:00 mostraría 25 personas en vez de 15 |
+| D29 | La espera usa minutos completos, y el orden usa la hora exacta | Evita motivos contradictorios, como «espera 120 min > 2 x 60 min» |
 
 ## 10. Preguntas abiertas
 

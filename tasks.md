@@ -18,29 +18,69 @@
 
 - [x] **T1.** Crear el proyecto Gradle con sus dos programas, el *wrapper* y `.gitignore`. — B1, B2, B4, B5, G4, G5, A0, I4
   - *Verificación:* `./gradlew build` termina bien, falla si el formato no se cumple y ambos programas inician.
-- [ ] **T2.** Configurar GitHub Actions. — F5
+- [x] **T2.** Configurar GitHub Actions. — F5
   - *Verificación:* el archivo ejecuta `./gradlew build`; se confirma en GitHub cuando Alonso suba los cambios.
 
-## Hito 1: reglas de urgencia, sin base de datos
+## Hito 1: la urgencia funcionando, en memoria
 
-- [ ] **T3.** Modelar eventos, estados, personas y tiempos objetivo. — FR1, FR7, B3, I3, I5
+Se divide en 5 slices. Cada uno entrega una capacidad completa, desde la llamada HTTP hasta la respuesta, y se puede probar al terminar. El estado vive en memoria y se pierde al reiniciar; el hito 2 lo reemplaza por PostgreSQL.
+
+### S1. Ver quién espera
+
+Al terminar: registrar llegadas y triages, y consultar la cola.
+
+- [ ] **T3.** Modelar eventos, estados, personas y tiempos objetivo. — FR1, FR7, B3, I3, I5, J5, J6, J7
   - *Verificación:* una prueba falla si el dominio usa Spring, JPA o la hora del sistema.
 - [ ] **T4.** Validar los datos de un evento e interpretar su hora. — FR2, D24, E3, FR36, H2
   - *Verificación:* casos sin campos, con tipo o categoría inválidos, con zona, en la noche del cambio de hora y con códigos demasiado largos o con caracteres extraños.
-- [ ] **T5.** Aplicar la tabla de estados y rechazar lo que no corresponde. — FR4, FR5, FR28, CA4
+- [ ] **T7a.** 🧭 Registrar llegada y triage en memoria, y ordenar la cola por categoría y espera, con sus desempates. — FR8, D15, D16
+  - *Verificación:* el orden y los empates de los datos. Los demás eventos se rechazan con el motivo «todavía no disponible» hasta S2.
+- [ ] **T16.** `POST /eventos`: aceptar o rechazar. — FR1, FR2, FR4, A1, A2, FR36, FR37, H2, H3, FR38, I1, I2
+  - *Verificación:* 201 y 422 con su motivo; una petición enorme se rechaza y un error interno no muestra detalles. El log incluye los identificadores y el resultado.
+- [ ] **T8.** `GET /cola`, con la información de cada persona. — FR8, FR9
+  - *Verificación:* minutos de espera y exceso en un instante dado con `?en=`.
+
+### S2. Confiar en los eventos
+
+Al terminar: completar una atención, ignorar repetidos y consultar por qué se rechazó un evento.
+
+- [ ] **T5.** Aplicar la tabla de estados completa y rechazar lo que no corresponde. — FR4, FR5, FR28, CA4
   - *Verificación:* todas las combinaciones de estado y evento; horas desordenadas entre personas y dentro de una misma.
+- [ ] **T5b.** Ignorar eventos repetidos y responder 200. — FR3, A2, CA3
+  - *Verificación:* el mismo evento dos veces deja igual estado, también si la primera vez fue rechazado.
+- [ ] **T17a.** `GET /rechazos`. — FR4
+  - *Verificación:* CA4 por HTTP: un alta sin triage queda informada con su motivo.
+
+### S3. Subir a quien espera demasiado
+
+Al terminar: ver en la cola a las personas escaladas y por qué.
+
 - [ ] **T6.** 🧭 Calcular la categoría efectiva y el motivo del escalamiento. — FR10, FR11, CA2
   - *Verificación:* doble exacto, un minuto más, C1 y C2 sin escalar, y una sola subida aunque siga esperando.
-- [ ] **T7.** 🧭 Ordenar la cola, con sus desempates. — FR8, CA1
-  - *Verificación:* CA1, los empates de los datos y el caso C2 contra C3 escalada.
-- [ ] **T8.** Armar la información de cada persona en la cola. — FR9
-  - *Verificación:* minutos de espera, exceso y motivo en un instante dado.
+- [ ] **T7b.** 🧭 Ordenar la cola por categoría efectiva y mostrar el escalamiento. — FR8, FR9, D16, CA1
+  - *Verificación:* CA1 y CA2 por HTTP, y el caso C2 contra C3 escalada.
+
+### S4. Avisar la saturación
+
+Al terminar: consultar la alerta cuando hay 5 o más personas en C3.
+
 - [ ] **T9.** Decidir cuándo hay alerta de saturación. — FR21, FR22, G1
   - *Verificación:* 4 y 5 personas, 59 y 60 minutos, y un evento atrasado.
+- [ ] **T17b.** `GET /alertas`, con filtro por tipo. — FR32
+  - *Verificación:* la quinta persona en C3 genera una alerta visible por HTTP.
+
+### S5. Cargar el día completo
+
+Al terminar: cargar las 12 horas con un comando y comparar con lo esperado.
+
 - [ ] **T10.** Procesar el día completo en memoria con los archivos entregados. — FR3, CA7, CA8, F4
   - *Verificación:* cola de las 12:00, 5 duplicados, 4 rechazos y 11 alertas.
+- [ ] **T19.** Comando que carga `eventos.jsonl` por la API, con `--hasta`. — A4, CA7, CA8
+  - *Verificación:* muestra 298 aceptados, 9 duplicados y 4 rechazados; repetirlo da 311 duplicados.
 
 ## Hito 2: guardar el estado
+
+Reemplaza la memoria por PostgreSQL. Las pruebas del hito 1 deben seguir pasando sin cambiar las reglas.
 
 - [ ] **T11.** Crear las tablas con Flyway y las pruebas con PostgreSQL en contenedor. — C1, C2, C3, F1
   - *Verificación:* las tablas se crean desde cero y la base rechaza un `event_id` repetido.
@@ -53,16 +93,12 @@
 - [ ] **T15.** Agregar los dos relojes y la revisión cada 30 segundos. — FR29, E1, E2
   - *Verificación:* sin eventos nuevos, al avanzar el reloj aparecen la alerta y el escalamiento.
 
-## Hito 3: API
+## Hito 3: historial y avisos en vivo
 
-- [ ] **T16.** `POST /eventos`. — FR1, FR2, FR3, FR4, A1, A2, FR36, FR37, H2, H3, FR38, I1, I2
-  - *Verificación:* 201, 200 y 422 con su motivo; una petición enorme se rechaza y un error interno no muestra detalles. El log incluye los identificadores y el resultado.
-- [ ] **T17.** Consultas: `GET /cola`, `/alertas`, `/rechazos` y `/personas/{id}/registro`. — FR4, FR8, FR9, FR26, FR32
-  - *Verificación:* `GET /cola` a las 11:05 responde CA1 aunque se haya cargado el día completo.
+- [ ] **T17c.** `GET /personas/{id}/registro`. — FR26
+  - *Verificación:* muestra todos los cambios de PAC-104, con su escalamiento.
 - [ ] **T18.** Avisos en vivo. — FR32, A3, G3
   - *Verificación:* una alerta llega a quien está conectado y, al reconectar, se recuperan los avisos perdidos.
-- [ ] **T19.** Comando que carga `eventos.jsonl`, con `--hasta`. — A4, CA7, CA8
-  - *Verificación:* muestra 298 aceptados, 9 duplicados y 4 rechazados; repetirlo da 311 duplicados.
 
 ## Hito 4: simulador de camas
 

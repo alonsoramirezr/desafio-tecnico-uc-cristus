@@ -1,0 +1,44 @@
+package cl.urgencia.dominio;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaAccess;
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchRule;
+import java.util.Date;
+
+/** Las reglas deben poder probarse sin web, base de datos ni reloj (plan.md, B3 y J7). */
+@AnalyzeClasses(packages = "cl.urgencia", importOptions = ImportOption.DoNotIncludeTests.class)
+class AislamientoDelDominioTest {
+
+    @ArchTest
+    static final ArchRule soloUsaJavaPuro = classes()
+            .that()
+            .resideInAPackage("cl.urgencia.dominio..")
+            .should()
+            .onlyDependOnClassesThat()
+            .resideInAnyPackage("cl.urgencia.dominio..", "java.lang..", "java.util..", "java.time..");
+
+    @ArchTest
+    static final ArchRule noConsultaLaHoraDelSistema = noClasses()
+            .that()
+            .resideInAPackage("cl.urgencia.dominio..")
+            .should()
+            .accessTargetWhere(consultaLaHoraDelSistema());
+
+    private static DescribedPredicate<JavaAccess<?>> consultaLaHoraDelSistema() {
+        return DescribedPredicate.describe("consulta la hora del sistema", acceso -> {
+            var clase = acceso.getTargetOwner();
+            var metodo = acceso.getName();
+            return (clase.getPackageName().startsWith("java.time") && metodo.equals("now"))
+                    || (clase.isEquivalentTo(java.time.Clock.class) && metodo.startsWith("system"))
+                    || (clase.isEquivalentTo(System.class)
+                            && (metodo.equals("currentTimeMillis") || metodo.equals("nanoTime")))
+                    || clase.isEquivalentTo(Date.class);
+        });
+    }
+}

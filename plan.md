@@ -231,6 +231,11 @@ Las decisiones tomadas figuran como **Aprobada**. Alonso decidió cada punto, y 
 | J2 | ¿Estilo del formato automático? | Palantir, Google | — | **Aprobada: Palantir**, con Spotless (T1) |
 | J3 | ¿Puertos? | — | — | **Aprobada: 8080** para urgencia y **8081** para camas, configurables (T1) |
 | J4 | ¿Versión de Gradle? | — | — | **Aprobada: 9.9.4** (T1) |
+| J5 | ¿Cómo se representa a la persona? | Una clase con su estado, una clase por estado | — | **Aprobada: una clase con su estado** y las horas de cada etapa (T3) |
+| J6 | ¿Dónde se definen los tiempos objetivo? | Entregados desde fuera, fijos en la categoría | — | **Aprobada: entregados desde fuera**, para que sean configurables (T3) |
+| J7 | ¿Cómo se vigila que el dominio siga aislado? | ArchUnit, módulo de Gradle aparte | — | **Aprobada: ArchUnit**, que también detecta el uso de la hora del sistema (T3) |
+| J8 | ¿Cómo se divide el hito 1? | Slices con API, slices solo de reglas, por piezas | Por piezas | **Aprobada: 5 slices con API** y estado en memoria hasta el hito 2 |
+| J9 | ¿Qué recibe quien envía algo que no es un evento legible? | 400 y 413, o 422 para todo | — | **Aprobada: 400** si no es JSON y **413** si supera 10 KB |
 
 ## 8. Riesgos
 

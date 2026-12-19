@@ -6,3 +6,12 @@ server:
   # Solo acepta conexiones del mismo computador (plan.md, H1).
   address: 127.0.0.1
   port: 8080
+
+urgencia:
+  # Espera máxima deseada por categoría, en minutos (spec.md, FR7).
+  tiempos-objetivo:
+    C1: 0m
+    C2: 10m
+    C3: 60m
+    C4: 120m
+    C5: 240m
