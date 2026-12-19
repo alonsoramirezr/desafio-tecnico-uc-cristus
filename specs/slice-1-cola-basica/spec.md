@@ -34,7 +34,7 @@ Enviar una llegada y un triage, consultar la cola y ver a la persona en la posic
 ### Ver la cola
 
 - **S1-7.** Mostrar a todas las personas en espera, ordenadas por: categoría, mayor espera, llegada más temprana y orden de registro del triage. (FR8)
-- **S1-8.** Mostrar de cada persona su código, categoría original, minutos de espera y si excedió su tiempo objetivo. Esperar justo el objetivo no es excederlo. (FR7, FR9)
+- **S1-8.** Mostrar de cada persona su código, categoría original, hora de llegada y de triage, minutos de espera y si excedió su tiempo objetivo. Esperar justo el objetivo no es excederlo. (FR7, FR9)
 - **S1-9.** Permitir consultar la cola en un instante dado. Si es anterior al último evento aceptado, rechazar la consulta. (P1)
 
 Sin escalamiento, la categoría efectiva es igual a la original, por lo que el tercer desempate de FR8 (categoría original más grave) no se nota hasta S3.
@@ -65,6 +65,7 @@ E4 todavía no es CA1: en S3, PAC-104 escala a C3 y pasa delante de PAC-101. Ver
 | P6 | Una hora que no existió por el cambio de hora se rechaza (D30) | No se inventa una hora. Se revisa en T15 |
 | P7 | Los campos de más se ignoran y la categoría se acepta solo como número entero (D31) | Respeta el formato de los datos entregados |
 | P8 | Un segundo triage se rechaza, aunque traiga otra categoría | El enunciado no dice si la persona conservaría su tiempo de espera, y es una decisión clínica. No ocurre en los datos |
+| P9 | La cola muestra la hora de llegada y la de triage | Permiten comprobar la espera y entender los empates (D32) |
 
 ## Preguntas abiertas
 

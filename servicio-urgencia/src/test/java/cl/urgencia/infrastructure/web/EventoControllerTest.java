@@ -117,14 +117,16 @@ class EventoControllerTest {
     @Test
     void losErroresPropiosDeHttpConservanSuCodigo() throws Exception {
         mockMvc.perform(get("/no-existe")).andExpect(status().isNotFound());
-        mockMvc.perform(get("/eventos")).andExpect(status().isMethodNotAllowed());
-        mockMvc.perform(post("/eventos").contentType(MediaType.TEXT_PLAIN).content("hola"))
+        mockMvc.perform(get("/api/v1/eventos")).andExpect(status().isMethodNotAllowed());
+        mockMvc.perform(post("/api/v1/eventos")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("hola"))
                 .andExpect(status().isUnsupportedMediaType());
     }
 
     private ResultActions enviar(String json) throws Exception {
         return mockMvc.perform(
-                post("/eventos").contentType(MediaType.APPLICATION_JSON).content(json));
+                post("/api/v1/eventos").contentType(MediaType.APPLICATION_JSON).content(json));
     }
 
     private static String evento(String eventId, String pacienteId, String tipo) {

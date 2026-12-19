@@ -38,7 +38,9 @@ class GlobalExceptionHandlerTest {
         when(eventoUseCase.registrar(any(), any(), any(), any(), any(), any()))
                 .thenThrow(new IllegalStateException("detalle interno"));
 
-        mockMvc.perform(post("/eventos").contentType(MediaType.APPLICATION_JSON).content("""
+        mockMvc.perform(post("/api/v1/eventos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
                                 {"event_id":"EV-1","paciente_id":"PAC-1","tipo":"llegada","fecha_hora":"2026-12-16T06:00"}"""))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.codigo").value("ERROR_INTERNO"))

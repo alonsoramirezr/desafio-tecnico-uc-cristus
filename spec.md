@@ -65,7 +65,7 @@ Mientras está **en espera**, la persona tiene además una situación de box: *s
 
 - **FR7.** Los tiempos objetivo, en minutos, son C1: 0, C2: 10, C3: 60, C4: 120 y C5: 240. Son configurables.
 - **FR8.** La cola contiene a todas las personas en espera. Se ordena por categoría efectiva, de menor a mayor, y luego por tiempo de espera, de mayor a menor. Los empates se resuelven, en este orden, por: categoría original más grave, llegada más temprana a la urgencia y orden en que se registró el triage. *(Decisiones D15 y D16)*
-- **FR9.** Cada persona de la cola muestra: categoría original y efectiva, minutos de espera, si excedió su objetivo, si fue escalada y por qué, y su situación de box.
+- **FR9.** Cada persona de la cola muestra: categoría original y efectiva, hora de llegada y de triage, minutos de espera, si excedió su objetivo, si fue escalada y por qué, y su situación de box. *(Decisión D32)*
 - **FR10.** Quien tiene categoría original C3, C4 o C5 y espera **más** del doble de su objetivo sube una categoría, una sola vez. Esperar exactamente el doble no escala.
 - **FR11.** El motivo del escalamiento sigue este formato: `escalada de C4 a C3: espera 245 min > 2 x 120 min`.
 - **FR12.** Emitir una sola alerta por persona cuando excede el tiempo objetivo de su categoría original. *(Decisión D8)*
@@ -171,6 +171,7 @@ CA1 a CA6 vienen del enunciado, CA7 y CA8 de los ejemplos entregados y CA9 de la
 | D29 | La espera usa minutos completos, y el orden usa la hora exacta | Evita motivos contradictorios, como «espera 120 min > 2 x 60 min» |
 | D30 | Se rechaza una hora que no existió por el cambio de hora | Correrla cambiaría el dato sin que nadie lo note. Se revisa al agregar los relojes (T15) |
 | D31 | Se ignoran los campos que el evento no necesita, y la categoría debe ser un número entero | El otro sistema puede agregar campos sin romper nada, y los datos entregados traen la categoría como número |
+| D32 | La cola muestra la hora de llegada y la de triage | La de triage permite comprobar la espera, y la de llegada explica los empates. Solo con la de llegada, la espera parecería mal calculada |
 
 ## 10. Preguntas abiertas
 

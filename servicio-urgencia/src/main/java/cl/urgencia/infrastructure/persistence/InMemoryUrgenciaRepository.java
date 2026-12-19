@@ -3,6 +3,7 @@ package cl.urgencia.infrastructure.persistence;
 import cl.urgencia.domain.model.Estado;
 import cl.urgencia.domain.model.Persona;
 import cl.urgencia.domain.ports.out.UrgenciaRepositoryPort;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -16,6 +17,7 @@ public class InMemoryUrgenciaRepository implements UrgenciaRepositoryPort {
 
     private final Map<String, Persona> personas = new ConcurrentHashMap<>();
     private final AtomicLong ultimoOrdenTriage = new AtomicLong();
+    private volatile Instant ultimaHora;
 
     @Override
     public Optional<Persona> findPersona(String pacienteId) {
@@ -32,6 +34,16 @@ public class InMemoryUrgenciaRepository implements UrgenciaRepositoryPort {
     @Override
     public void save(Persona persona) {
         personas.put(persona.pacienteId(), persona);
+    }
+
+    @Override
+    public Optional<Instant> findUltimaHora() {
+        return Optional.ofNullable(ultimaHora);
+    }
+
+    @Override
+    public void saveUltimaHora(Instant ultimaHora) {
+        this.ultimaHora = ultimaHora;
     }
 
     @Override

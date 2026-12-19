@@ -7,10 +7,10 @@
 
 ```mermaid
 flowchart LR
-  T[POST /eventos] --> Q["EventoRequest + @Valid"] --> R[EventoServiceImpl]
+  T[POST /api/v1/eventos] --> Q["EventoRequest + @Valid"] --> R[EventoServiceImpl]
   R --> E[Evento] --> P[Persona]
   R --> U[(UrgenciaRepositoryPort)]
-  J[GET /cola] --> C[ColaServiceImpl] --> U
+  J[GET /api/v1/cola] --> C[ColaServiceImpl] --> U
   C --> O[Cola]
 ```
 
@@ -23,7 +23,8 @@ flowchart LR
 | | `Persona` | Estado y horas de cada etapa. No cambia: cada transición crea una nueva | T3, T7a |
 | | `TiemposObjetivo` | Minutos por categoría, recibidos desde fuera | T3 |
 | | `Result` | Éxito con su valor, o rechazo con mensaje y código | T4 |
-| | `Cola` 🧭 | Ordenar, y calcular espera y exceso | T7a, T8 |
+| | `Cola` 🧭 | Las personas en espera en un instante, ya ordenadas | T7a, T8 |
+| | `PersonaEnCola` | Minutos de espera de una persona y si excedió su objetivo | T8 |
 | `domain.ports.in` | `EventoUseCase`, `ColaUseCase` | Lo que se le puede pedir al dominio | T7a, T8 |
 | `domain.service` | `EventoServiceImpl` | Aplicar un evento a la vez | T7a |
 | | `ColaServiceImpl` | Elegir el instante y armar la cola | T8 |
@@ -39,7 +40,7 @@ Las dependencias van siempre hacia el dominio, y ArchUnit lo comprueba.
 
 ## Respuestas
 
-`POST /eventos` responde 201 o 422:
+`POST /api/v1/eventos` responde 201 o 422:
 
 ```json
 {"event_id": "EV-0005", "resultado": "rechazado", "motivo": "PAC-201 no tiene una llegada registrada", "codigo": "TRIAGE_SIN_LLEGADA"}
@@ -47,13 +48,20 @@ Las dependencias van siempre hacia el dominio, y ArchUnit lo comprueba.
 
 Los errores que no son un evento rechazado responden solo `motivo` y `codigo`: 400 si no es JSON, 413 si supera 10 KB y 500, sin detalles internos, ante una falla propia.
 
-`GET /cola?en=2026-12-16T11:05` responde 200, o 400 si el instante es inválido o anterior al último evento aceptado:
+`GET /api/v1/cola?en=2026-12-16T11:05` responde 200, o 400 si el instante es inválido o anterior al último evento aceptado:
 
 ```json
 {
   "instante": "2026-12-16T11:05:00-03:00",
   "personas": [
-    {"paciente_id": "PAC-103", "categoria_original": 2, "espera_min": 45, "excedio_objetivo": true}
+    {
+      "paciente_id": "PAC-103",
+      "categoria_original": 2,
+      "hora_llegada": "2026-12-16T10:15:00-03:00",
+      "hora_triage": "2026-12-16T10:20:00-03:00",
+      "espera_min": 45,
+      "excedio_objetivo": true
+    }
   ]
 }
 ```

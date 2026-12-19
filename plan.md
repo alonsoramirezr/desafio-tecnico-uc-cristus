@@ -94,6 +94,8 @@ stateDiagram-v2
 
 ## 5. API
 
+Todas las rutas de esta tabla empiezan con `/api/v1` (J13).
+
 | Operación | Uso | Respuesta |
 |---|---|---|
 | `POST /eventos` | Enviar un evento | 201 aceptado, 200 duplicado, 422 rechazado con motivo |
@@ -243,6 +245,8 @@ Las decisiones tomadas figuran como **Aprobada**. Alonso decidió cada punto, y 
 | J9 | ¿Qué recibe quien envía algo que no es un evento legible? | 400 y 413, o 422 para todo | — | **Aprobada: 400** si no es JSON y **413** si supera 10 KB |
 | J10 | ¿Cómo se validan y convierten las peticiones? | DTO plano y `Result`, un DTO por tipo con mapper, clase propia que lee el JSON | Clase propia | **Aprobada: DTO plano**, con anotaciones para los datos comunes, y el dominio revisa los propios de cada tipo (T4) |
 | J11 | ¿Qué estructura y estilo de código se usan? | Los de Asteroid Alert, proyecto anterior de Alonso; otros | Paquetes `dominio`, `aplicacion`, `api` y `persistencia` | **Aprobada: los de Asteroid Alert**: `domain` (`model`, `ports`, `service`) e `infrastructure` (T4) |
+| J12 | ¿Cómo se documenta la API? | Anotaciones ahora y Swagger después, todo ahora | — | **Pedida por Alonso: anotaciones ahora** (`@Operation`, `@ApiResponses`), como en Asteroid Alert. El Swagger se genera más adelante con `springdoc` (T8) |
+| J13 | ¿Cómo se versiona la API? | En la ruta, en un encabezado, sin versión | Sin versión | **Pedida por Alonso: en la ruta**, con `/api/v1`. No aplica al simulador, cuyas rutas define el archivo entregado (T8) |
 
 ## 8. Riesgos
 

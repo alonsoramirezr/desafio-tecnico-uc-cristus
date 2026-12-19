@@ -26,9 +26,19 @@ public class EventoServiceImpl implements EventoUseCase {
             case Result.Failure<Evento> f -> Result.fail(f.errorMessage(), f.errorCode());
         };
         if (result instanceof Result.Success<Persona>(Persona value)) {
+            // La hora va antes que la persona: ColaServiceImpl las lee al revés.
+            avanzarUltimaHora(fechaHora);
             urgenciaRepositoryPort.save(value);
         }
         return result;
+    }
+
+    /** Un evento atrasado no la hace retroceder. */
+    private void avanzarUltimaHora(Instant fechaHora) {
+        Optional<Instant> ultimaHora = urgenciaRepositoryPort.findUltimaHora();
+        if (ultimaHora.isEmpty() || fechaHora.isAfter(ultimaHora.get())) {
+            urgenciaRepositoryPort.saveUltimaHora(fechaHora);
+        }
     }
 
     private Result<Persona> aplicar(Evento evento, String tipo) {

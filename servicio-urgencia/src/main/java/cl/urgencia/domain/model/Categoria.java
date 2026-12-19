@@ -12,4 +12,8 @@ public enum Categoria {
     public static Categoria desdeNumero(int numero) {
         return values()[numero - 1];
     }
+
+    public int numero() {
+        return ordinal() + 1;
+    }
 }

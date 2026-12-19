@@ -5,6 +5,9 @@ import cl.urgencia.domain.model.Result;
 import cl.urgencia.domain.ports.in.EventoUseCase;
 import cl.urgencia.infrastructure.web.dto.EventoRequest;
 import cl.urgencia.infrastructure.web.dto.EventoResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import java.time.Instant;
 import org.slf4j.Logger;
@@ -13,9 +16,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@RequestMapping("/api/v1")
 public class EventoController {
 
     private static final Logger log = LoggerFactory.getLogger(EventoController.class);
@@ -28,6 +33,14 @@ public class EventoController {
         this.fechaHoraParser = fechaHoraParser;
     }
 
+    @Operation(summary = "Registrar un evento")
+    @ApiResponses({
+        @ApiResponse(responseCode = "201", description = "Evento aceptado"),
+        @ApiResponse(responseCode = "400", description = "El cuerpo no es un JSON"),
+        @ApiResponse(responseCode = "413", description = "La petición supera los 10 KB"),
+        @ApiResponse(responseCode = "422", description = "Evento rechazado, con su motivo"),
+        @ApiResponse(responseCode = "500", description = "Error interno")
+    })
     @PostMapping("/eventos")
     public ResponseEntity<EventoResponse> registrar(@Valid @RequestBody EventoRequest request) {
         return switch (aplicar(request)) {
