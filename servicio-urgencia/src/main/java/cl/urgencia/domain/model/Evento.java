@@ -1,12 +1,15 @@
 package cl.urgencia.domain.model;
 
 import java.time.Instant;
+import java.util.Set;
 
 /** Algo que ocurrió con una persona en la urgencia (FR1). */
 public sealed interface Evento {
 
     /** Letras, números y guiones, con un máximo de 50 (FR36). */
     String FORMATO_CODIGO = "[A-Za-z0-9-]{1,50}";
+
+    Set<String> TIPOS = Set.of("llegada", "triage", "inicio_atencion", "alta", "hospitalizacion");
 
     String eventId();
 
@@ -23,6 +26,10 @@ public sealed interface Evento {
     record Alta(String eventId, String pacienteId, Instant fechaHora) implements Evento {}
 
     record Hospitalizacion(String eventId, String pacienteId, Instant fechaHora) implements Evento {}
+
+    static boolean esTipoConocido(String tipo) {
+        return tipo != null && TIPOS.contains(tipo);
+    }
 
     /** Crea el evento según su tipo. La categoría y el box solo se revisan en los tipos que los necesitan. */
     static Result<Evento> crear(

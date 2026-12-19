@@ -46,7 +46,7 @@ Al terminar: completar una atención, ignorar repetidos y consultar por qué se 
 
 - [x] **T5.** Aplicar la tabla de estados completa y rechazar lo que no corresponde. — FR4, FR5, FR28, CA4
   - *Verificación:* todas las combinaciones de estado y evento; horas desordenadas entre personas y dentro de una misma.
-- [ ] **T5b.** Ignorar eventos repetidos y responder 200. — FR3, A2, CA3
+- [x] **T5b.** Ignorar eventos repetidos y responder 200. — FR3, A2, CA3
   - *Verificación:* el mismo evento dos veces deja igual estado, también si la primera vez fue rechazado.
 - [ ] **T17a.** `GET /rechazos`. — FR4
   - *Verificación:* CA4 por HTTP: un alta sin triage queda informada con su motivo.

@@ -48,6 +48,11 @@ public class InMemoryUrgenciaRepository implements UrgenciaRepositoryPort {
     }
 
     @Override
+    public List<EventoRegistrado> findRechazados() {
+        return eventos.stream().filter(registrado -> !registrado.aceptado()).toList();
+    }
+
+    @Override
     public void saveEvento(EventoRegistrado evento) {
         eventos.add(evento);
     }

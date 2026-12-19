@@ -23,8 +23,4 @@ public record EventoResponse(
                 registrado.motivo(),
                 registrado.codigo());
     }
-
-    public static EventoResponse rechazado(String motivo, String codigo) {
-        return new EventoResponse(null, "rechazado", null, motivo, codigo);
-    }
 }

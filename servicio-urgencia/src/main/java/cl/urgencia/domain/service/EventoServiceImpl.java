@@ -34,6 +34,11 @@ public class EventoServiceImpl implements EventoUseCase {
         return buscarAnterior(evento).orElseGet(() -> guardar(evento, Result.fail(motivo, codigo)));
     }
 
+    @Override
+    public List<EventoRegistrado> listarRechazos() {
+        return urgenciaRepositoryPort.findRechazados();
+    }
+
     /** Responde por un {@code event_id} que ya llegó (FR3 y D33), o vacío si es nuevo. */
     private Optional<Registro> buscarAnterior(EventoRecibido evento) {
         if (evento.eventId() == null) {

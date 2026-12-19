@@ -1,0 +1,102 @@
+{
+  "info": {
+    "name": "Urgencia",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api/v1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Enviar evento",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/eventos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "eventos"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event_id\": \"{{$guid}}\",\n  \"paciente_id\": \"PAC-201\",\n  \"tipo\": \"llegada\",\n  \"fecha_hora\": \"2026-12-16T06:00\",\n  \"categoria\": 3,\n  \"box\": \"BOX-1\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Cambia `tipo` (llegada, triage, inicio_atencion, alta, hospitalizacion) y `fecha_hora`. Los campos que un tipo no usa se ignoran.\n\n`{{$guid}}` genera un `event_id` nuevo en cada envío. Para probar un repetido, reemplázalo por uno fijo, como `EV-500`."
+      }
+    },
+    {
+      "name": "Ver la cola",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/cola",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cola"
+          ]
+        },
+        "description": "A la hora del último evento aceptado."
+      }
+    },
+    {
+      "name": "Ver la cola en un instante",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/cola?en=2026-12-16T11:05",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cola"
+          ],
+          "query": [
+            {
+              "key": "en",
+              "value": "2026-12-16T11:05"
+            }
+          ]
+        },
+        "description": "Responde 400 si el instante es anterior al último evento aceptado."
+      }
+    },
+    {
+      "name": "Ver los rechazos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/rechazos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rechazos"
+          ]
+        },
+        "description": "Eventos rechazados y sus motivos, en el orden en que llegaron."
+      }
+    }
+  ]
+}

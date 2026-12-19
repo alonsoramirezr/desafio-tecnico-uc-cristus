@@ -1,5 +1,8 @@
 package cl.urgencia.infrastructure.web;
 
+import cl.urgencia.domain.model.EventoRecibido;
+import cl.urgencia.domain.model.Registro;
+import cl.urgencia.domain.ports.in.EventoUseCase;
 import cl.urgencia.infrastructure.web.dto.ErrorResponse;
 import cl.urgencia.infrastructure.web.dto.EventoResponse;
 import org.slf4j.Logger;
@@ -19,6 +22,12 @@ import tools.jackson.databind.exc.MismatchedInputException;
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    private final EventoUseCase eventoUseCase;
+
+    public GlobalExceptionHandler(EventoUseCase eventoUseCase) {
+        this.eventoUseCase = eventoUseCase;
+    }
 
     /** El cuerpo no es JSON (400), o lo es pero un valor es de otro tipo (422). */
     @ExceptionHandler(HttpMessageNotReadableException.class)
@@ -51,9 +60,12 @@ public class GlobalExceptionHandler {
                 : e.getPath().getFirst().getPropertyName() + " tiene un valor de otro tipo";
     }
 
-    private static ResponseEntity<EventoResponse> rechazado(String motivo, String codigo) {
+    /** El JSON no se alcanzó a convertir, así que solo se conoce el motivo. */
+    private ResponseEntity<EventoResponse> rechazado(String motivo, String codigo) {
+        EventoRecibido sinDatos = new EventoRecibido(null, null, null, null, null, null);
+        Registro registro = eventoUseCase.rechazar(sinDatos, motivo, codigo);
         log.warn("resultado=RECHAZADO codigo={}", codigo);
-        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(EventoResponse.rechazado(motivo, codigo));
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(EventoResponse.from(registro));
     }
 
     private static ResponseEntity<ErrorResponse> error(HttpStatusCode status, String motivo, String codigo) {

@@ -94,3 +94,7 @@ Otros códigos nuevos: `HORA_ANTERIOR` y `EVENT_ID_REUTILIZADO`. Desaparece `TIP
 ## Para el hito 2
 
 La tabla `evento` tiene `event_id` único, pero Q1 guarda también los rechazos por reutilización. La unicidad deberá excluirlos.
+
+## Para el hito 5
+
+`GlobalExceptionHandler` registra como evento rechazado todo JSON con un valor de otro tipo, porque hoy solo `POST /api/v1/eventos` recibe uno. Al agregar `POST /api/v1/asignaciones` (T25), deberá distinguirlos.
