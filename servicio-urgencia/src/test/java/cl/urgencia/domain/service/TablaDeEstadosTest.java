@@ -3,8 +3,9 @@ package cl.urgencia.domain.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cl.urgencia.domain.model.Estado;
+import cl.urgencia.domain.model.EventoRecibido;
 import cl.urgencia.domain.model.Persona;
-import cl.urgencia.domain.model.Result;
+import cl.urgencia.domain.model.Registro;
 import cl.urgencia.infrastructure.persistence.InMemoryUrgenciaRepository;
 import java.time.Instant;
 import java.util.List;
@@ -24,6 +25,7 @@ class TablaDeEstadosTest {
 
     private final InMemoryUrgenciaRepository repository = new InMemoryUrgenciaRepository();
     private final EventoServiceImpl service = new EventoServiceImpl(repository);
+    private int eventos;
 
     @ParameterizedTest
     @CsvSource({
@@ -36,7 +38,7 @@ class TablaDeEstadosTest {
     void aceptaLoQueSigueLaTabla(String desde, String tipo, Estado hasta) {
         llevarA(desde);
 
-        assertThat(registrar(tipo, "15:00")).isInstanceOf(Result.Success.class);
+        assertThat(registrar(tipo, "15:00").registrado().aceptado()).isTrue();
         assertThat(persona()).get().extracting(Persona::estado).isEqualTo(hasta);
     }
 
@@ -68,7 +70,7 @@ class TablaDeEstadosTest {
         Optional<Persona> antes = persona();
         Optional<Instant> horaAntes = repository.findUltimaHora();
 
-        assertThat(errorCode(registrar(tipo, "15:00"))).isEqualTo(codigo);
+        assertThat(codigo(registrar(tipo, "15:00"))).isEqualTo(codigo);
         assertThat(persona()).isEqualTo(antes);
         assertThat(repository.findUltimaHora()).isEqualTo(horaAntes);
     }
@@ -84,25 +86,25 @@ class TablaDeEstadosTest {
         llevarA(desde);
         Optional<Persona> antes = persona();
 
-        assertThat(errorCode(registrar(tipo, anterior))).isEqualTo("HORA_ANTERIOR");
+        assertThat(codigo(registrar(tipo, anterior))).isEqualTo("HORA_ANTERIOR");
         assertThat(persona()).isEqualTo(antes);
-        assertThat(registrar(tipo, misma)).isInstanceOf(Result.Success.class);
+        assertThat(registrar(tipo, misma).registrado().aceptado()).isTrue();
     }
 
     @Test
     void siFallanElEstadoYLaHoraInformaElEstado() {
         llevarA("LLEGO");
 
-        assertThat(errorCode(registrar("alta", "08:00"))).isEqualTo("EGRESO_SIN_ATENCION");
+        assertThat(codigo(registrar("alta", "08:00"))).isEqualTo("EGRESO_SIN_ATENCION");
     }
 
     @Test
     void laHoraSoloSeComparaConLaDeLaMismaPersona() {
         llevarA("EN_ATENCION");
 
-        Result<Persona> result = service.registrar("EV-9", "PAC-2", "llegada", hora("07:00"), null, null);
+        EventoRecibido deOtraPersona = new EventoRecibido("EV-9", "PAC-2", "llegada", hora("07:00"), null, null);
 
-        assertThat(result).isInstanceOf(Result.Success.class);
+        assertThat(service.registrar(deOtraPersona).registrado().aceptado()).isTrue();
     }
 
     @ParameterizedTest
@@ -125,16 +127,16 @@ class TablaDeEstadosTest {
         }
     }
 
-    private Result<Persona> registrar(String tipo, String hora) {
-        return service.registrar("EV-" + tipo, PACIENTE, tipo, hora(hora), 3, "BOX-1");
+    private Registro registrar(String tipo, String hora) {
+        return service.registrar(new EventoRecibido("EV-NUEVO-" + ++eventos, PACIENTE, tipo, hora(hora), 3, "BOX-1"));
     }
 
     private Optional<Persona> persona() {
         return repository.findPersona(PACIENTE);
     }
 
-    private static String errorCode(Result<Persona> result) {
-        return ((Result.Failure<Persona>) result).errorCode();
+    private static String codigo(Registro registro) {
+        return registro.registrado().codigo();
     }
 
     private static Instant hora(String hora) {

@@ -4,8 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import cl.urgencia.domain.model.Categoria;
 import cl.urgencia.domain.model.Estado;
+import cl.urgencia.domain.model.EventoRecibido;
+import cl.urgencia.domain.model.EventoRegistrado;
 import cl.urgencia.domain.model.Persona;
-import cl.urgencia.domain.model.Result;
+import cl.urgencia.domain.model.Registro;
 import cl.urgencia.infrastructure.persistence.InMemoryUrgenciaRepository;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -22,12 +24,13 @@ class EventoServiceImplTest {
 
     private final InMemoryUrgenciaRepository repository = new InMemoryUrgenciaRepository();
     private final EventoServiceImpl service = new EventoServiceImpl(repository);
+    private int eventos;
 
     @Test
     void quienLlegaQuedaRegistradoPeroNoEnEspera() {
-        Result<Persona> result = llegada("PAC-1");
+        Registro registro = llegada("PAC-1");
 
-        assertThat(result).isInstanceOf(Result.Success.class);
+        assertAceptado(registro);
         assertThat(repository.findPersona("PAC-1"))
                 .get()
                 .extracting(Persona::estado)
@@ -39,9 +42,9 @@ class EventoServiceImplTest {
     void conElTriageEntraALaEspera() {
         llegada("PAC-1");
 
-        Result<Persona> result = triage("PAC-1", 3);
+        Registro registro = triage("PAC-1", 3);
 
-        assertThat(result).isInstanceOf(Result.Success.class);
+        assertAceptado(registro);
         assertThat(repository.findEnEspera()).extracting(Persona::pacienteId).containsExactly("PAC-1");
     }
 
@@ -63,19 +66,19 @@ class EventoServiceImplTest {
         triage("PAC-241", 2);
         Persona antes = repository.findPersona("PAC-241").orElseThrow();
 
-        assertThat(llegada("PAC-241"))
-                .isEqualTo(Result.fail("PAC-241 ya tiene una llegada registrada", "LLEGADA_REPETIDA"));
+        EventoRegistrado rechazo = llegada("PAC-241").registrado();
+        assertThat(rechazo.motivo()).isEqualTo("PAC-241 ya tiene una llegada registrada");
+        assertThat(rechazo.codigo()).isEqualTo("LLEGADA_REPETIDA");
         assertThat(repository.findPersona("PAC-241")).contains(antes);
     }
 
     @Test
     void rechazaUnTriageSinLlegadaYAceptaElPosterior() {
-        assertThat(triage("PAC-242", 3))
-                .isEqualTo(Result.fail("PAC-242 no tiene una llegada registrada", "TRIAGE_SIN_LLEGADA"));
+        assertThat(codigo(triage("PAC-242", 3))).isEqualTo("TRIAGE_SIN_LLEGADA");
         assertThat(repository.findPersona("PAC-242")).isEmpty();
 
         llegada("PAC-242");
-        assertThat(triage("PAC-242", 5)).isInstanceOf(Result.Success.class);
+        assertAceptado(triage("PAC-242", 5));
     }
 
     @Test
@@ -83,7 +86,7 @@ class EventoServiceImplTest {
         llegada("PAC-1");
         triage("PAC-1", 3);
 
-        assertThat(errorCode(triage("PAC-1", 1))).isEqualTo("TRIAGE_REPETIDO");
+        assertThat(codigo(triage("PAC-1", 1))).isEqualTo("TRIAGE_REPETIDO");
         assertThat(repository.findPersona("PAC-1"))
                 .get()
                 .extracting(Persona::categoria)
@@ -94,39 +97,116 @@ class EventoServiceImplTest {
     void rechazaUnEventoMalFormado() {
         llegada("PAC-1");
 
-        assertThat(errorCode(triage("PAC-1", 9))).isEqualTo("CATEGORIA_INVALIDA");
+        assertThat(codigo(triage("PAC-1", 9))).isEqualTo("CATEGORIA_INVALIDA");
         assertThat(repository.findEnEspera()).isEmpty();
     }
 
     @Test
+    void unRepetidoNoCambiaNada() {
+        llegada("PAC-217");
+        EventoRecibido triage = new EventoRecibido("EV-0037", "PAC-217", "triage", HORA.plusSeconds(600), 3, null);
+        assertAceptado(service.registrar(triage));
+        Persona antes = repository.findPersona("PAC-217").orElseThrow();
+
+        Registro repetido = service.registrar(triage);
+
+        assertThat(repetido.duplicado()).isTrue();
+        assertThat(repetido.registrado().aceptado()).isTrue();
+        assertThat(repository.findPersona("PAC-217")).contains(antes);
+    }
+
+    @Test
+    void unRepetidoDeUnRechazoDevuelveElMotivoOriginalAunqueAhoraSeriaValido() {
+        EventoRecibido triage = new EventoRecibido("EV-9004", "PAC-242", "triage", HORA.plusSeconds(600), 3, null);
+        Registro original = service.registrar(triage);
+        llegada("PAC-242");
+
+        Registro repetido = service.registrar(triage);
+
+        assertThat(original.duplicado()).isFalse();
+        assertThat(repetido).isEqualTo(new Registro(original.registrado(), true));
+        assertThat(codigo(repetido)).isEqualTo("TRIAGE_SIN_LLEGADA");
+        assertThat(repository.findEnEspera()).isEmpty();
+    }
+
+    @Test
+    void rechazaUnEventIdReutilizadoConOtrosDatos() {
+        llegada("PAC-217");
+        service.registrar(new EventoRecibido("EV-0037", "PAC-217", "triage", HORA, 3, null));
+        EventoRecibido otro = new EventoRecibido("EV-0037", "PAC-300", "llegada", HORA, null, null);
+
+        Registro reutilizado = service.registrar(otro);
+
+        assertThat(reutilizado.duplicado()).isFalse();
+        assertThat(codigo(reutilizado)).isEqualTo("EVENT_ID_REUTILIZADO");
+        assertThat(repository.findPersona("PAC-300")).isEmpty();
+        assertThat(service.registrar(otro)).isEqualTo(new Registro(reutilizado.registrado(), true));
+    }
+
+    @Test
+    void losDatosInvalidosTambienSeReconocenAlRepetirse() {
+        EventoRecibido sinPersona = new EventoRecibido("EV-1", null, "llegada", HORA, null, null);
+
+        Registro original = service.rechazar(sinPersona, "paciente_id es obligatorio", "DATO_INVALIDO");
+        Registro repetido = service.rechazar(sinPersona, "paciente_id es obligatorio", "DATO_INVALIDO");
+
+        assertThat(codigo(original)).isEqualTo("DATO_INVALIDO");
+        assertThat(original.duplicado()).isFalse();
+        assertThat(repetido.duplicado()).isTrue();
+    }
+
+    @Test
+    void sinEventIdNoSePuedeSaberSiEsUnRepetido() {
+        EventoRecibido sinEventId = new EventoRecibido(null, "PAC-1", "llegada", HORA, null, null);
+
+        service.rechazar(sinEventId, "event_id es obligatorio", "DATO_INVALIDO");
+
+        assertThat(service.rechazar(sinEventId, "event_id es obligatorio", "DATO_INVALIDO")
+                        .duplicado())
+                .isFalse();
+    }
+
+    @Test
     void siLlegaElMismoEventoALaVezSoloSeAplicaUno() throws Exception {
-        List<Callable<Result<Persona>>> llegadas = new ArrayList<>();
+        List<Callable<Registro>> llegadas = new ArrayList<>();
         for (int i = 0; i < 200; i++) {
-            String pacienteId = "PAC-" + i / 10; // 10 llegadas simultáneas de cada persona
-            llegadas.add(() -> llegada(pacienteId));
+            int persona = i / 10; // 10 copias simultáneas de cada llegada
+            llegadas.add(() -> service.registrar(
+                    new EventoRecibido("EV-" + persona, "PAC-" + persona, "llegada", HORA, null, null)));
         }
 
-        int aceptadas = 0;
+        int nuevas = 0;
         try (ExecutorService executor = Executors.newFixedThreadPool(20)) {
-            for (Future<Result<Persona>> future : executor.invokeAll(llegadas)) {
-                if (future.get() instanceof Result.Success<Persona>) {
-                    aceptadas++;
+            for (Future<Registro> future : executor.invokeAll(llegadas)) {
+                assertThat(future.get().registrado().aceptado()).isTrue();
+                if (!future.get().duplicado()) {
+                    nuevas++;
                 }
             }
         }
 
-        assertThat(aceptadas).isEqualTo(20);
+        assertThat(nuevas).isEqualTo(20);
     }
 
-    private Result<Persona> llegada(String pacienteId) {
-        return service.registrar("EV-1", pacienteId, "llegada", HORA, null, null);
+    private Registro llegada(String pacienteId) {
+        return service.registrar(new EventoRecibido(nuevoEventId(), pacienteId, "llegada", HORA, null, null));
     }
 
-    private Result<Persona> triage(String pacienteId, int categoria) {
-        return service.registrar("EV-2", pacienteId, "triage", HORA.plusSeconds(600), categoria, null);
+    private Registro triage(String pacienteId, int categoria) {
+        return service.registrar(
+                new EventoRecibido(nuevoEventId(), pacienteId, "triage", HORA.plusSeconds(600), categoria, null));
     }
 
-    private static String errorCode(Result<Persona> result) {
-        return ((Result.Failure<Persona>) result).errorCode();
+    private String nuevoEventId() {
+        return "EV-NUEVO-" + ++eventos;
+    }
+
+    private static void assertAceptado(Registro registro) {
+        assertThat(registro.duplicado()).isFalse();
+        assertThat(registro.registrado().aceptado()).isTrue();
+    }
+
+    private static String codigo(Registro registro) {
+        return registro.registrado().codigo();
     }
 }

@@ -1,13 +1,16 @@
 package cl.urgencia.infrastructure.persistence;
 
 import cl.urgencia.domain.model.Estado;
+import cl.urgencia.domain.model.EventoRegistrado;
 import cl.urgencia.domain.model.Persona;
 import cl.urgencia.domain.ports.out.UrgenciaRepositoryPort;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicLong;
 import org.springframework.stereotype.Repository;
 
@@ -16,6 +19,7 @@ import org.springframework.stereotype.Repository;
 public class InMemoryUrgenciaRepository implements UrgenciaRepositoryPort {
 
     private final Map<String, Persona> personas = new ConcurrentHashMap<>();
+    private final Queue<EventoRegistrado> eventos = new ConcurrentLinkedQueue<>();
     private final AtomicLong ultimoOrdenTriage = new AtomicLong();
     private volatile Instant ultimaHora;
 
@@ -34,6 +38,18 @@ public class InMemoryUrgenciaRepository implements UrgenciaRepositoryPort {
     @Override
     public void save(Persona persona) {
         personas.put(persona.pacienteId(), persona);
+    }
+
+    @Override
+    public List<EventoRegistrado> findEventos(String eventId) {
+        return eventos.stream()
+                .filter(registrado -> eventId.equals(registrado.evento().eventId()))
+                .toList();
+    }
+
+    @Override
+    public void saveEvento(EventoRegistrado evento) {
+        eventos.add(evento);
     }
 
     @Override

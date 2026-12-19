@@ -1,12 +1,13 @@
 package cl.urgencia.domain.ports.in;
 
-import cl.urgencia.domain.model.Persona;
-import cl.urgencia.domain.model.Result;
-import java.time.Instant;
+import cl.urgencia.domain.model.EventoRecibido;
+import cl.urgencia.domain.model.Registro;
 
 public interface EventoUseCase {
 
-    /** Aplica el evento y devuelve cómo quedó la persona, o el motivo del rechazo. */
-    Result<Persona> registrar(
-            String eventId, String pacienteId, String tipo, Instant fechaHora, Integer categoria, String box);
+    /** Aplica el evento, o indica por qué se rechazó. Un repetido no cambia nada y devuelve el resultado original. */
+    Registro registrar(EventoRecibido evento);
+
+    /** Registra como rechazado un evento cuyos datos no se pudieron interpretar. También reconoce repetidos. */
+    Registro rechazar(EventoRecibido evento, String motivo, String codigo);
 }

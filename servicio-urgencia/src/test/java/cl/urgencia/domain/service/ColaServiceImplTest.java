@@ -8,6 +8,7 @@ import static org.mockito.Mockito.mock;
 
 import cl.urgencia.domain.model.Categoria;
 import cl.urgencia.domain.model.Cola;
+import cl.urgencia.domain.model.EventoRecibido;
 import cl.urgencia.domain.model.PersonaEnCola;
 import cl.urgencia.domain.model.Result;
 import cl.urgencia.domain.model.TiemposObjetivo;
@@ -120,7 +121,8 @@ class ColaServiceImplTest {
                 .when(conConsultaAlGuardar)
                 .save(any());
 
-        new EventoServiceImpl(conConsultaAlGuardar).registrar("EV-2", "PAC-1", "triage", hora("09:10"), 3, null);
+        new EventoServiceImpl(conConsultaAlGuardar)
+                .registrar(new EventoRecibido("EV-2", "PAC-1", "triage", hora("09:10"), 3, null));
 
         assertThat(consultadas).hasSize(1);
         assertThat(consultadas.getFirst().personas())
@@ -133,11 +135,12 @@ class ColaServiceImplTest {
     }
 
     private void llegada(String pacienteId, String hora) {
-        eventoService.registrar("EV-1", pacienteId, "llegada", hora(hora), null, null);
+        eventoService.registrar(
+                new EventoRecibido("EV-L-" + pacienteId, pacienteId, "llegada", hora(hora), null, null));
     }
 
     private void triage(String pacienteId, String hora) {
-        eventoService.registrar("EV-2", pacienteId, "triage", hora(hora), 3, null);
+        eventoService.registrar(new EventoRecibido("EV-T-" + pacienteId, pacienteId, "triage", hora(hora), 3, null));
     }
 
     private static Instant hora(String hora) {

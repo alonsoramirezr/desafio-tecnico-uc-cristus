@@ -35,8 +35,7 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void unaFallaPropiaNoMuestraDetallesInternos(CapturedOutput log) throws Exception {
-        when(eventoUseCase.registrar(any(), any(), any(), any(), any(), any()))
-                .thenThrow(new IllegalStateException("detalle interno"));
+        when(eventoUseCase.registrar(any())).thenThrow(new IllegalStateException("detalle interno"));
 
         mockMvc.perform(post("/api/v1/eventos")
                         .contentType(MediaType.APPLICATION_JSON)

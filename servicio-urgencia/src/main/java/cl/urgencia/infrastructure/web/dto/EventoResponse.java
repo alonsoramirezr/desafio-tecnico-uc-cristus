@@ -1,5 +1,7 @@
 package cl.urgencia.infrastructure.web.dto;
 
+import cl.urgencia.domain.model.EventoRegistrado;
+import cl.urgencia.domain.model.Registro;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -7,14 +9,22 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public record EventoResponse(
         @JsonProperty("event_id") String eventId,
         @JsonProperty("resultado") String resultado,
+        @JsonProperty("resultado_original") String resultadoOriginal,
         @JsonProperty("motivo") String motivo,
         @JsonProperty("codigo") String codigo) {
 
-    public static EventoResponse aceptado(String eventId) {
-        return new EventoResponse(eventId, "aceptado", null, null);
+    public static EventoResponse from(Registro registro) {
+        EventoRegistrado registrado = registro.registrado();
+        String resultado = registrado.aceptado() ? "aceptado" : "rechazado";
+        return new EventoResponse(
+                registrado.evento().eventId(),
+                registro.duplicado() ? "duplicado" : resultado,
+                registro.duplicado() ? resultado : null,
+                registrado.motivo(),
+                registrado.codigo());
     }
 
-    public static EventoResponse rechazado(String eventId, String motivo, String codigo) {
-        return new EventoResponse(eventId, "rechazado", motivo, codigo);
+    public static EventoResponse rechazado(String motivo, String codigo) {
+        return new EventoResponse(null, "rechazado", null, motivo, codigo);
     }
 }

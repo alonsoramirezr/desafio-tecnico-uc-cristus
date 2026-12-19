@@ -43,6 +43,7 @@ Otros códigos nuevos: `HORA_ANTERIOR` y `EVENT_ID_REUTILIZADO`. Desaparece `TIP
 | `domain.model` | `Persona` | Se agregan `iniciarAtencion` y `egresar`, y la hora de su último evento aceptado | T5 |
 | | `EventoRecibido` | Nuevo: los datos de un evento tal como llegó. Sirve para comparar repetidos | T5b |
 | | `EventoRegistrado` | Nuevo: un evento recibido y su resultado, con motivo y código si se rechazó | T5b |
+| | `Registro` | Nuevo: lo que se responde al recibir un evento: su resultado y si era un repetido | T5b |
 | `domain.ports.in` | `EventoUseCase` | `registrar` informa si era un repetido. Se agregan `rechazar`, para los datos inválidos que detecta la capa web, y `listarRechazos` | T5b, T17a |
 | `domain.ports.out` | `UrgenciaRepositoryPort` | Guardar y buscar eventos registrados, y listar los rechazados | T5b, T17a |
 | `domain.service` | `EventoServiceImpl` | Seguir el recorrido de arriba | T5, T5b |
