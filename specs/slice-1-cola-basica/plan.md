@@ -32,6 +32,7 @@ flowchart LR
 | `infrastructure.web` | `EventoRequest` (en `dto`) | Campos del JSON, con validación de los datos comunes | T4 |
 | | `FechaHoraParser` | Convertir el texto de una hora en un instante; también servirá para `?en=` | T4 |
 | | `EventoController`, `ColaController`, `GlobalExceptionHandler` | Traducir entre HTTP y los casos de uso | T16, T8 |
+| | `LimiteDeTamanoFilter` | Cortar la lectura de una petición de más de 10 KB | T16 |
 | `infrastructure.config` | `BeanConfig`, `UrgenciaProperties` | Crear los servicios y leer `application.yaml` | T3, T7a |
 
 Las dependencias van siempre hacia el dominio, y ArchUnit lo comprueba.
@@ -41,8 +42,10 @@ Las dependencias van siempre hacia el dominio, y ArchUnit lo comprueba.
 `POST /eventos` responde 201 o 422:
 
 ```json
-{"event_id": "EV-0005", "resultado": "rechazado", "motivo": "PAC-201 no tiene una llegada registrada"}
+{"event_id": "EV-0005", "resultado": "rechazado", "motivo": "PAC-201 no tiene una llegada registrada", "codigo": "TRIAGE_SIN_LLEGADA"}
 ```
+
+Los errores que no son un evento rechazado responden solo `motivo` y `codigo`: 400 si no es JSON, 413 si supera 10 KB y 500, sin detalles internos, ante una falla propia.
 
 `GET /cola?en=2026-12-16T11:05` responde 200, o 400 si el instante es inválido o anterior al último evento aceptado:
 
@@ -76,4 +79,7 @@ Se informa el instante porque puede no haberlo indicado quien consulta. Si aún 
 | K1 | Los tiempos objetivo se leen de `application.yaml`, y una prueba los compara con el archivo entregado | El servicio no depende de un archivo externo para iniciar |
 | K2 | El dominio informa un rechazo como resultado, no con una excepción | Un rechazo es esperable y quien llama debe tratarlo |
 | K3 | Si un evento tiene varios errores, se informa el primero | Es más simple y sigue el estilo de `Result`. A cambio, quien envía podría tener que corregir más de una vez, y cada corrección exige un `event_id` nuevo (D10). Reemplaza la decisión inicial de informarlos todos |
+| R1 | Un rechazo incluye un código además del motivo | Otro programa puede reaccionar al código aunque cambie el texto |
+| R2 | Un valor de otro tipo, como `"categoria": "3"`, responde 422 | El 400 queda solo para lo que no es JSON (P5) |
+| R3 | El límite de 10 KB se cuenta al leer, sin exigir que la petición declare su tamaño | Exigirlo rechazaría a clientes válidos que envían por partes |
 | K4 | El puerto hacia los datos se crea desde ahora | El hito 2 cambia la memoria por PostgreSQL sin tocar las reglas |

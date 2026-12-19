@@ -35,7 +35,7 @@ Al terminar: registrar llegadas y triages, y consultar la cola.
   - *Verificación:* casos sin campos, con tipo o categoría inválidos, con zona, en la noche del cambio de hora y con códigos demasiado largos o con caracteres extraños.
 - [x] **T7a.** 🧭 Registrar llegada y triage en memoria, y ordenar la cola por categoría y espera, con sus desempates. — FR8, D15, D16
   - *Verificación:* el orden y los empates de los datos. Los demás eventos se rechazan con el motivo «todavía no disponible» hasta S2.
-- [ ] **T16.** `POST /eventos`: aceptar o rechazar. — FR1, FR2, FR4, A1, A2, FR36, FR37, H2, H3, FR38, I1, I2
+- [x] **T16.** `POST /eventos`: aceptar o rechazar. — FR1, FR2, FR4, A1, A2, FR36, FR37, H2, H3, FR38, I1, I2
   - *Verificación:* 201 y 422 con su motivo; una petición enorme se rechaza y un error interno no muestra detalles. El log incluye los identificadores y el resultado.
 - [ ] **T8.** `GET /cola`, con la información de cada persona. — FR8, FR9
   - *Verificación:* minutos de espera y exceso en un instante dado con `?en=`.
