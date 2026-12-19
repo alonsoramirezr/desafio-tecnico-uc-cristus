@@ -43,12 +43,17 @@ Las demás versiones se fijan en la primera tarea.
 
 ```text
 servicio-urgencia/
-  dominio/      Reglas puras: estados, cola, escalamiento, saturación
-  aplicacion/   Casos de uso: procesar evento, consultar cola, pedir box, revisar atrasos
-  camas/        Conector con tiempo máximo, reintentos y procesador de solicitudes
-  persistencia/ JPA, SQL a mano y migraciones
-  api/          Endpoints HTTP
-  carga/        Comando que envía eventos.jsonl a la API, con opción --hasta
+  domain/
+    model/        Conceptos y reglas puras: eventos, personas, cola, escalamiento, saturación
+    ports/in/     Casos de uso que ofrece el dominio
+    ports/out/    Lo que el dominio necesita: base de datos, camas y reloj
+    service/      Implementación de los casos de uso, sin Spring
+  infrastructure/
+    web/          Endpoints HTTP, con sus DTO en web/dto
+    persistence/  JPA, SQL a mano y migraciones
+    camas/        Conector con tiempo máximo, reintentos y procesador de solicitudes
+    carga/        Comando que envía eventos.jsonl a la API, con opción --hasta
+    config/       Configuración de Spring y creación de los servicios
 simulador-camas/  Programa independiente; solo se comunica por HTTP
 05_urgencia/      Archivos entregados, sin modificar
 ```
@@ -88,6 +93,8 @@ stateDiagram-v2
 «Sin solicitar» es la ausencia de solicitud. `PorLiberar` y `Cerrada` son internas: ocurren cuando la persona ya salió de la cola.
 
 ## 5. API
+
+Todas las rutas de esta tabla empiezan con `/api/v1` (J13).
 
 | Operación | Uso | Respuesta |
 |---|---|---|
@@ -231,6 +238,15 @@ Las decisiones tomadas figuran como **Aprobada**. Alonso decidió cada punto, y 
 | J2 | ¿Estilo del formato automático? | Palantir, Google | — | **Aprobada: Palantir**, con Spotless (T1) |
 | J3 | ¿Puertos? | — | — | **Aprobada: 8080** para urgencia y **8081** para camas, configurables (T1) |
 | J4 | ¿Versión de Gradle? | — | — | **Aprobada: 9.9.4** (T1) |
+| J5 | ¿Cómo se representa a la persona? | Una clase con su estado, una clase por estado | — | **Aprobada: una clase con su estado** y las horas de cada etapa (T3) |
+| J6 | ¿Dónde se definen los tiempos objetivo? | Entregados desde fuera, fijos en la categoría | — | **Aprobada: entregados desde fuera**, para que sean configurables (T3) |
+| J7 | ¿Cómo se vigila que el dominio siga aislado? | ArchUnit, módulo de Gradle aparte | — | **Aprobada: ArchUnit**, que también detecta el uso de la hora del sistema (T3) |
+| J8 | ¿Cómo se divide el hito 1? | Slices con API, slices solo de reglas, por piezas | Por piezas | **Aprobada: 5 slices con API** y estado en memoria hasta el hito 2 |
+| J9 | ¿Qué recibe quien envía algo que no es un evento legible? | 400 y 413, o 422 para todo | — | **Aprobada: 400** si no es JSON y **413** si supera 10 KB |
+| J10 | ¿Cómo se validan y convierten las peticiones? | DTO plano y `Result`, un DTO por tipo con mapper, clase propia que lee el JSON | Clase propia | **Aprobada: DTO plano**, con anotaciones para los datos comunes, y el dominio revisa los propios de cada tipo (T4) |
+| J11 | ¿Qué estructura y estilo de código se usan? | Los de Asteroid Alert, proyecto anterior de Alonso; otros | Paquetes `dominio`, `aplicacion`, `api` y `persistencia` | **Aprobada: los de Asteroid Alert**: `domain` (`model`, `ports`, `service`) e `infrastructure` (T4) |
+| J12 | ¿Cómo se documenta la API? | Anotaciones ahora y Swagger después, todo ahora | — | **Pedida por Alonso: anotaciones ahora** (`@Operation`, `@ApiResponses`), como en Asteroid Alert. El Swagger se genera más adelante con `springdoc` (T8) |
+| J13 | ¿Cómo se versiona la API? | En la ruta, en un encabezado, sin versión | Sin versión | **Pedida por Alonso: en la ruta**, con `/api/v1`. No aplica al simulador, cuyas rutas define el archivo entregado (T8) |
 
 ## 8. Riesgos
 
@@ -280,6 +296,10 @@ Son piezas cortas que concentran decisiones de negocio y conviene dominar para l
 
 - Nombres tomados de la spec: español para los conceptos de urgencia e inglés para los términos técnicos (`TriageController`).
 - Métodos cortos, con un solo propósito.
+- Fuera del dominio se prefieren las herramientas de Spring (validaciones, configuración, mappers) antes que código propio.
+- DTO como `record` planos; servicios `XServiceImpl` que implementan `XUseCase`, creados en `BeanConfig`.
+- Un rechazo esperable se devuelve con `Result`; el código HTTP se decide en `web`.
+- Tipos explícitos en vez de `var`.
 - Objetos inmutables en el dominio.
 - Sin valores sueltos: cada límite tiene nombre o está en la configuración.
 - Comentarios solo para explicar por qué, citando el requisito cuando ayude.
