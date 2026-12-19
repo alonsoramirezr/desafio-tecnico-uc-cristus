@@ -64,6 +64,7 @@ E4 todavía no es CA1: en S3, PAC-104 escala a C3 y pasa delante de PAC-101. Ver
 | P5 | Un texto que no es JSON recibe 400 y uno de más de 10 KB recibe 413 | El 422 queda para eventos comprendidos y rechazados |
 | P6 | Una hora que no existió por el cambio de hora se rechaza (D30) | No se inventa una hora. Se revisa en T15 |
 | P7 | Los campos de más se ignoran y la categoría se acepta solo como número entero (D31) | Respeta el formato de los datos entregados |
+| P8 | Un segundo triage se rechaza, aunque traiga otra categoría | El enunciado no dice si la persona conservaría su tiempo de espera, y es una decisión clínica. No ocurre en los datos |
 
 ## Preguntas abiertas
 

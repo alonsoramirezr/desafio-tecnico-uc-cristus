@@ -31,6 +31,15 @@ class AislamientoDelDominioTest {
             .should()
             .accessTargetWhere(consultaLaHoraDelSistema());
 
+    /** La web solo llega a los datos a través del dominio. */
+    @ArchTest
+    static final ArchRule laWebNoUsaLaPersistencia = noClasses()
+            .that()
+            .resideInAPackage("cl.urgencia.infrastructure.web..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("cl.urgencia.infrastructure.persistence..");
+
     private static DescribedPredicate<JavaAccess<?>> consultaLaHoraDelSistema() {
         return DescribedPredicate.describe("consulta la hora del sistema", acceso -> {
             JavaClass clase = acceso.getTargetOwner();

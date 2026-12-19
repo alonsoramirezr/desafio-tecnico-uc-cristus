@@ -28,7 +28,7 @@ flowchart LR
 | `domain.service` | `EventoServiceImpl` | Aplicar un evento a la vez | T7a |
 | | `ColaServiceImpl` | Elegir el instante y armar la cola | T8 |
 | `domain.ports.out` | `UrgenciaRepositoryPort` | Buscar y guardar personas, última hora y número del último triage | T7a |
-| `infrastructure.persistence` | Adaptador en memoria | Implementación hasta el hito 2 | T7a |
+| `infrastructure.persistence` | `InMemoryUrgenciaRepository` | Implementación hasta el hito 2. Ahí la reemplaza un adaptador JPA y esta pasa a las pruebas | T7a |
 | `infrastructure.web` | `EventoRequest` (en `dto`) | Campos del JSON, con validación de los datos comunes | T4 |
 | | `FechaHoraParser` | Convertir el texto de una hora en un instante; también servirá para `?en=` | T4 |
 | | `EventoController`, `ColaController`, `GlobalExceptionHandler` | Traducir entre HTTP y los casos de uso | T16, T8 |

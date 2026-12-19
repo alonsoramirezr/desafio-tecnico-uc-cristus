@@ -33,7 +33,7 @@ Al terminar: registrar llegadas y triages, y consultar la cola.
   - *Verificación:* una prueba falla si el dominio usa Spring, JPA o la hora del sistema.
 - [x] **T4.** Validar los datos de un evento e interpretar su hora. — FR2, D24, E3, FR36, H2
   - *Verificación:* casos sin campos, con tipo o categoría inválidos, con zona, en la noche del cambio de hora y con códigos demasiado largos o con caracteres extraños.
-- [ ] **T7a.** 🧭 Registrar llegada y triage en memoria, y ordenar la cola por categoría y espera, con sus desempates. — FR8, D15, D16
+- [x] **T7a.** 🧭 Registrar llegada y triage en memoria, y ordenar la cola por categoría y espera, con sus desempates. — FR8, D15, D16
   - *Verificación:* el orden y los empates de los datos. Los demás eventos se rechazan con el motivo «todavía no disponible» hasta S2.
 - [ ] **T16.** `POST /eventos`: aceptar o rechazar. — FR1, FR2, FR4, A1, A2, FR36, FR37, H2, H3, FR38, I1, I2
   - *Verificación:* 201 y 422 con su motivo; una petición enorme se rechaza y un error interno no muestra detalles. El log incluye los identificadores y el resultado.
