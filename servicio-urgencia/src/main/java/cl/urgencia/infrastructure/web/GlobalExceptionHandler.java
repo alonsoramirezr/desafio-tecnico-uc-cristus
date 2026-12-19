@@ -1,17 +1,16 @@
 package cl.urgencia.infrastructure.web;
 
+import cl.urgencia.domain.model.EventoRecibido;
+import cl.urgencia.domain.model.Registro;
+import cl.urgencia.domain.ports.in.EventoUseCase;
 import cl.urgencia.infrastructure.web.dto.ErrorResponse;
-import cl.urgencia.infrastructure.web.dto.EventoRequest;
 import cl.urgencia.infrastructure.web.dto.EventoResponse;
-import java.util.Comparator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.validation.FieldError;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import tools.jackson.core.JacksonException;
@@ -24,25 +23,17 @@ public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    /** Un dato falta o no cumple las anotaciones de {@link EventoRequest}. */
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<EventoResponse> handleDatoInvalido(MethodArgumentNotValidException e) {
-        FieldError error = e.getFieldErrors().stream()
-                .min(Comparator.comparing(FieldError::getField))
-                .orElseThrow();
-        // Un event_id inválido no se repite en la respuesta ni en el log.
-        String eventId = e.getTarget() instanceof EventoRequest request
-                        && !e.getBindingResult().hasFieldErrors("eventId")
-                ? request.eventId()
-                : null;
-        return rechazado(eventId, error.getDefaultMessage(), "DATO_INVALIDO");
+    private final EventoUseCase eventoUseCase;
+
+    public GlobalExceptionHandler(EventoUseCase eventoUseCase) {
+        this.eventoUseCase = eventoUseCase;
     }
 
     /** El cuerpo no es JSON (400), o lo es pero un valor es de otro tipo (422). */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<?> handleNoSePuedeLeer(HttpMessageNotReadableException e) {
         if (e.getCause() instanceof MismatchedInputException || e.getCause() instanceof InputCoercionException) {
-            return rechazado(null, motivoDeOtroTipo((JacksonException) e.getCause()), "TIPO_DE_DATO_INVALIDO");
+            return rechazado(motivoDeOtroTipo((JacksonException) e.getCause()), "TIPO_DE_DATO_INVALIDO");
         }
         return error(HttpStatus.BAD_REQUEST, "el cuerpo debe ser un JSON", "JSON_INVALIDO");
     }
@@ -69,10 +60,12 @@ public class GlobalExceptionHandler {
                 : e.getPath().getFirst().getPropertyName() + " tiene un valor de otro tipo";
     }
 
-    private static ResponseEntity<EventoResponse> rechazado(String eventId, String motivo, String codigo) {
-        log.warn("evento={} resultado=RECHAZADO codigo={}", eventId, codigo);
-        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT)
-                .body(EventoResponse.rechazado(eventId, motivo, codigo));
+    /** El JSON no se alcanzó a convertir, así que solo se conoce el motivo. */
+    private ResponseEntity<EventoResponse> rechazado(String motivo, String codigo) {
+        EventoRecibido sinDatos = new EventoRecibido(null, null, null, null, null, null);
+        Registro registro = eventoUseCase.rechazar(sinDatos, motivo, codigo);
+        log.warn("resultado=RECHAZADO codigo={}", codigo);
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(EventoResponse.from(registro));
     }
 
     private static ResponseEntity<ErrorResponse> error(HttpStatusCode status, String motivo, String codigo) {

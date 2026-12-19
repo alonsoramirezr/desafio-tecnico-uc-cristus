@@ -20,6 +20,7 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -56,10 +57,71 @@ class EventoControllerTest {
     }
 
     @Test
-    void rechazaLosTiposQueTodaviaNoEstanDisponibles() throws Exception {
+    void unRepetidoResponde200(CapturedOutput log) throws Exception {
+        enviar(evento("EV-20", "PAC-20", "llegada")).andExpect(status().isCreated());
+
+        // La misma hora, escrita con su zona.
+        enviar(evento("EV-20", "PAC-20", "llegada").replace("06:00", "06:00:00-03:00"))
+                .andExpect(status().isOk())
+                .andExpect(content()
+                        .json(
+                                "{\"event_id\":\"EV-20\",\"resultado\":\"duplicado\",\"resultado_original\":\"aceptado\"}",
+                                JsonCompareMode.STRICT));
+
+        assertThat(log).contains("evento=EV-20 paciente=PAC-20 resultado=DUPLICADO original=ACEPTADO");
+    }
+
+    @Test
+    void unRepetidoDeUnRechazoIndicaElMotivoOriginal() throws Exception {
+        enviar(evento("EV-21", "PAC-21", "alta")).andExpect(status().isUnprocessableContent());
+
+        enviar(evento("EV-21", "PAC-21", "alta"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("""
+                                {"event_id":"EV-21","resultado":"duplicado","resultado_original":"rechazado",
+                                 "motivo":"PAC-21 no está en atención","codigo":"EGRESO_SIN_ATENCION"}""", JsonCompareMode.STRICT));
+    }
+
+    @Test
+    void rechazaUnEventIdReutilizado() throws Exception {
+        enviar(evento("EV-22", "PAC-22", "llegada")).andExpect(status().isCreated());
+
+        enviar(evento("EV-22", "PAC-23", "llegada"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.codigo").value("EVENT_ID_REUTILIZADO"));
+    }
+
+    @Test
+    void corregirUnEventoInvalidoExigeOtroEventId() throws Exception {
+        String invalido = evento("EV-24", "PAC 24", "llegada");
+        enviar(invalido)
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.codigo").value("DATO_INVALIDO"));
+        enviar(invalido)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.resultado_original").value("rechazado"));
+
+        enviar(evento("EV-24", "PAC-24", "llegada"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.codigo").value("EVENT_ID_REUTILIZADO"));
+        enviar(evento("EV-25", "PAC-24", "llegada")).andExpect(status().isCreated());
+    }
+
+    @Test
+    void unaHoraInvalidaTambienSeReconoceAlRepetirse() throws Exception {
+        String invalido = evento("EV-26", "PAC-26", "llegada").replace("2026-12-16T06:00", "ayer");
+        enviar(invalido).andExpect(status().isUnprocessableContent());
+
+        enviar(invalido)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.codigo").value("FECHA_HORA_INVALIDA"));
+    }
+
+    @Test
+    void rechazaUnAltaSinAtencion() throws Exception {
         enviar(evento("EV-4", "PAC-4", "alta"))
                 .andExpect(status().isUnprocessableContent())
-                .andExpect(jsonPath("$.codigo").value("TIPO_NO_DISPONIBLE"));
+                .andExpect(jsonPath("$.codigo").value("EGRESO_SIN_ATENCION"));
     }
 
     @Test

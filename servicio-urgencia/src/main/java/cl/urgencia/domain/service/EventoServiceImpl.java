@@ -1,11 +1,15 @@
 package cl.urgencia.domain.service;
 
 import cl.urgencia.domain.model.Evento;
+import cl.urgencia.domain.model.EventoRecibido;
+import cl.urgencia.domain.model.EventoRegistrado;
 import cl.urgencia.domain.model.Persona;
+import cl.urgencia.domain.model.Registro;
 import cl.urgencia.domain.model.Result;
 import cl.urgencia.domain.ports.in.EventoUseCase;
 import cl.urgencia.domain.ports.out.UrgenciaRepositoryPort;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 public class EventoServiceImpl implements EventoUseCase {
@@ -16,18 +20,67 @@ public class EventoServiceImpl implements EventoUseCase {
         this.urgenciaRepositoryPort = urgenciaRepositoryPort;
     }
 
-    /** Es {@code synchronized} para aplicar un evento a la vez (C4). En el hito 2 lo asegura la base de datos. */
+    /**
+     * Es {@code synchronized} para aplicar un evento a la vez (C4): dos copias simultáneas no se aplican dos veces. En el
+     * hito 2 lo asegura la base de datos.
+     */
     @Override
-    public synchronized Result<Persona> registrar(
-            String eventId, String pacienteId, String tipo, Instant fechaHora, Integer categoria, String box) {
-        Result<Evento> evento = Evento.crear(eventId, pacienteId, tipo, fechaHora, categoria, box);
+    public synchronized Registro registrar(EventoRecibido evento) {
+        return buscarAnterior(evento).orElseGet(() -> guardar(evento, aplicar(evento)));
+    }
+
+    @Override
+    public synchronized Registro rechazar(EventoRecibido evento, String motivo, String codigo) {
+        return buscarAnterior(evento).orElseGet(() -> guardar(evento, Result.fail(motivo, codigo)));
+    }
+
+    @Override
+    public List<EventoRegistrado> listarRechazos() {
+        return urgenciaRepositoryPort.findRechazados();
+    }
+
+    /** Responde por un {@code event_id} que ya llegó (FR3 y D33), o vacío si es nuevo. */
+    private Optional<Registro> buscarAnterior(EventoRecibido evento) {
+        if (evento.eventId() == null) {
+            return Optional.empty();
+        }
+        List<EventoRegistrado> anteriores = urgenciaRepositoryPort.findEventos(evento.eventId());
+        for (EventoRegistrado anterior : anteriores) {
+            if (anterior.evento().equals(evento)) {
+                return Optional.of(new Registro(anterior, true));
+            }
+        }
+        if (anteriores.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(
+                guardar(evento, Result.fail(evento.eventId() + " ya se usó con otros datos", "EVENT_ID_REUTILIZADO")));
+    }
+
+    private Registro guardar(EventoRecibido evento, Result<Persona> result) {
+        EventoRegistrado registrado = switch (result) {
+            case Result.Success<Persona> s -> new EventoRegistrado(evento, null, null);
+            case Result.Failure<Persona> f -> new EventoRegistrado(evento, f.errorMessage(), f.errorCode());
+        };
+        urgenciaRepositoryPort.saveEvento(registrado);
+        return new Registro(registrado, false);
+    }
+
+    private Result<Persona> aplicar(EventoRecibido recibido) {
+        Result<Evento> evento = Evento.crear(
+                recibido.eventId(),
+                recibido.pacienteId(),
+                recibido.tipo(),
+                recibido.fechaHora(),
+                recibido.categoria(),
+                recibido.box());
         Result<Persona> result = switch (evento) {
-            case Result.Success<Evento> s -> aplicar(s.value(), tipo);
+            case Result.Success<Evento> s -> cambiarPersona(s.value());
             case Result.Failure<Evento> f -> Result.fail(f.errorMessage(), f.errorCode());
         };
         if (result instanceof Result.Success<Persona>(Persona value)) {
             // La hora va antes que la persona: ColaServiceImpl las lee al revés.
-            avanzarUltimaHora(fechaHora);
+            avanzarUltimaHora(recibido.fechaHora());
             urgenciaRepositoryPort.save(value);
         }
         return result;
@@ -41,13 +94,13 @@ public class EventoServiceImpl implements EventoUseCase {
         }
     }
 
-    private Result<Persona> aplicar(Evento evento, String tipo) {
+    private Result<Persona> cambiarPersona(Evento evento) {
         return switch (evento) {
             case Evento.Llegada llegada -> aplicarLlegada(llegada);
             case Evento.Triage triage -> aplicarTriage(triage);
-            case Evento.InicioAtencion i -> noDisponible(tipo);
-            case Evento.Alta a -> noDisponible(tipo);
-            case Evento.Hospitalizacion h -> noDisponible(tipo);
+            case Evento.InicioAtencion inicio -> aplicarInicioAtencion(inicio);
+            case Evento.Alta alta -> aplicarEgreso(alta);
+            case Evento.Hospitalizacion hospitalizacion -> aplicarEgreso(hospitalizacion);
         };
     }
 
@@ -66,7 +119,19 @@ public class EventoServiceImpl implements EventoUseCase {
         return persona.get().registrarTriage(triage, urgenciaRepositoryPort.nextOrdenTriage());
     }
 
-    private static Result<Persona> noDisponible(String tipo) {
-        return Result.fail(tipo + " todavía no está disponible", "TIPO_NO_DISPONIBLE");
+    private Result<Persona> aplicarInicioAtencion(Evento.InicioAtencion inicio) {
+        Optional<Persona> persona = urgenciaRepositoryPort.findPersona(inicio.pacienteId());
+        if (persona.isEmpty()) {
+            return Persona.inicioSinTriage(inicio.pacienteId());
+        }
+        return persona.get().iniciarAtencion(inicio);
+    }
+
+    private Result<Persona> aplicarEgreso(Evento egreso) {
+        Optional<Persona> persona = urgenciaRepositoryPort.findPersona(egreso.pacienteId());
+        if (persona.isEmpty()) {
+            return Persona.egresoSinAtencion(egreso.pacienteId());
+        }
+        return persona.get().egresar(egreso.fechaHora());
     }
 }
