@@ -48,7 +48,7 @@ Al terminar: completar una atención, ignorar repetidos y consultar por qué se 
   - *Verificación:* todas las combinaciones de estado y evento; horas desordenadas entre personas y dentro de una misma.
 - [x] **T5b.** Ignorar eventos repetidos y responder 200. — FR3, A2, CA3
   - *Verificación:* el mismo evento dos veces deja igual estado, también si la primera vez fue rechazado.
-- [ ] **T17a.** `GET /rechazos`. — FR4
+- [x] **T17a.** `GET /rechazos`. — FR4
   - *Verificación:* CA4 por HTTP: un alta sin triage queda informada con su motivo.
 
 ### S3. Subir a quien espera demasiado
