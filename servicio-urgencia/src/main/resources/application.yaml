@@ -1,6 +1,12 @@
 spring:
   application:
     name: servicio-urgencia
+  jackson:
+    # La categoría debe llegar como 3, no como "3" ni 3.0 (spec.md, D31).
+    mapper:
+      allow-coercion-of-scalars: false
+    deserialization:
+      accept-float-as-int: false
 
 server:
   # Solo acepta conexiones del mismo computador (plan.md, H1).
@@ -8,6 +14,8 @@ server:
   port: 8080
 
 urgencia:
+  # Zona de las horas que llegan sin indicar una (spec.md, D24).
+  zona-horaria: America/Santiago
   # Espera máxima deseada por categoría, en minutos (spec.md, FR7).
   tiempos-objetivo:
     C1: 0m

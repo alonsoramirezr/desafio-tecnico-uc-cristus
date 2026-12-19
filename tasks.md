@@ -29,9 +29,9 @@ Se divide en 5 slices. Cada uno entrega una capacidad completa, desde la llamada
 
 Al terminar: registrar llegadas y triages, y consultar la cola.
 
-- [ ] **T3.** Modelar eventos, estados, personas y tiempos objetivo. — FR1, FR7, B3, I3, I5, J5, J6, J7
+- [x] **T3.** Modelar eventos, estados, personas y tiempos objetivo. — FR1, FR7, B3, I3, I5, J5, J6, J7
   - *Verificación:* una prueba falla si el dominio usa Spring, JPA o la hora del sistema.
-- [ ] **T4.** Validar los datos de un evento e interpretar su hora. — FR2, D24, E3, FR36, H2
+- [x] **T4.** Validar los datos de un evento e interpretar su hora. — FR2, D24, E3, FR36, H2
   - *Verificación:* casos sin campos, con tipo o categoría inválidos, con zona, en la noche del cambio de hora y con códigos demasiado largos o con caracteres extraños.
 - [ ] **T7a.** 🧭 Registrar llegada y triage en memoria, y ordenar la cola por categoría y espera, con sus desempates. — FR8, D15, D16
   - *Verificación:* el orden y los empates de los datos. Los demás eventos se rechazan con el motivo «todavía no disponible» hasta S2.
@@ -91,6 +91,7 @@ Reemplaza la memoria por PostgreSQL. Las pruebas del hito 1 deben seguir pasando
 - [ ] **T14.** Guardar alertas de tiempo excedido y saturación, y el registro de escalamientos. — FR12, FR21, FR22, FR26
   - *Verificación:* una alerta por persona y las 11 de saturación, ahora desde la base.
 - [ ] **T15.** Agregar los dos relojes y la revisión cada 30 segundos. — FR29, E1, E2
+  - *Antes de programar:* decidir qué hacer con eventos muy en el futuro y revisar el rechazo de horas que no existieron (D30).
   - *Verificación:* sin eventos nuevos, al avanzar el reloj aparecen la alerta y el escalamiento.
 
 ## Hito 3: historial y avisos en vivo

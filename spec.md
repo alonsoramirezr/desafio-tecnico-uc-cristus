@@ -54,7 +54,7 @@ Mientras está **en espera**, la persona tiene además una situación de box: *s
 ### Eventos (R1)
 
 - **FR1.** Aceptar `llegada`, `triage` (con categoría 1 a 5), `inicio_atencion` (con box), `alta` y `hospitalizacion`. Todos traen `event_id`, `paciente_id` y `fecha_hora`.
-- **FR2.** Rechazar, con su motivo, un evento de tipo desconocido, con datos faltantes o con valores inválidos.
+- **FR2.** Rechazar, con su motivo, un evento de tipo desconocido, con datos faltantes o con valores inválidos. Ignorar los campos que no necesita. *(Decisión D31)*
 - **FR3.** Un `event_id` ya recibido no tiene efecto y se informa como duplicado, aunque la primera vez haya sido rechazado. *(Decisión D10)*
 - **FR4.** Rechazar todo evento que no corresponda a una transición de la tabla de estados, sin cambiar el estado de la persona. El rechazo se puede consultar con su motivo.
 - **FR5.** Un rechazo no bloquea a la persona: sus eventos válidos posteriores se procesan normalmente. Una persona egresada no puede volver a ingresar en esta versión. *(Decisión D11)*
@@ -116,7 +116,7 @@ Mientras está **en espera**, la persona tiene además una situación de box: *s
 ## 7. Restricciones
 
 - Los datos son 100 % ficticios. La fecha de referencia es el 16-12-2026.
-- Las horas sin zona se interpretan como hora de Chile continental, configurable, y se aceptan horas con zona. Si el cambio de hora hace que una hora ocurra dos veces, se usa la primera. *(Decisión D24)*
+- Las horas sin zona se interpretan como hora de Chile continental, configurable, y se aceptan horas con zona. Si el cambio de hora hace que una hora ocurra dos veces, se usa la primera; si hace que no exista, el evento se rechaza. *(Decisiones D24 y D30)*
 - Las pruebas deben dar el mismo resultado en cada ejecución.
 - El estado y las solicitudes pendientes deben sobrevivir a un reinicio del servicio. *(Decisión D13)*
 
@@ -169,9 +169,13 @@ CA1 a CA6 vienen del enunciado, CA7 y CA8 de los ejemplos entregados y CA9 de la
 | D27 | El log permite seguir un caso de principio a fin por sus identificadores | El historial explica qué pasó con una persona; el log, cómo está funcionando el sistema |
 | D28 | No se puede consultar la cola en un instante anterior al último evento aceptado | Se guarda el estado actual. Con los datos hasta las 12:00, la cola de las 09:00 mostraría 25 personas en vez de 15 |
 | D29 | La espera usa minutos completos, y el orden usa la hora exacta | Evita motivos contradictorios, como «espera 120 min > 2 x 60 min» |
+| D30 | Se rechaza una hora que no existió por el cambio de hora | Correrla cambiaría el dato sin que nadie lo note. Se revisa al agregar los relojes (T15) |
+| D31 | Se ignoran los campos que el evento no necesita, y la categoría debe ser un número entero | El otro sistema puede agregar campos sin romper nada, y los datos entregados traen la categoría como número |
 
 ## 10. Preguntas abiertas
 
 Si aparece una durante el plan o la construcción, se registra aquí y se decide antes de continuar.
 
-No hay preguntas abiertas.
+| Pregunta | Se decide en |
+|---|---|
+| ¿Qué pasa con un evento cuya hora está muy en el futuro, como el año 2062? Adelantaría la hora de la cola y todos figurarían atrasados | T15, al agregar los relojes |

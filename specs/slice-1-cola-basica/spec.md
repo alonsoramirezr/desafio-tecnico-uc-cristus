@@ -62,7 +62,9 @@ E4 todavía no es CA1: en S3, PAC-104 escala a C3 y pasa delante de PAC-101. Ver
 | P3 | La espera se muestra y se compara en minutos completos, y se ordena con la hora exacta | El número mostrado siempre explica la decisión (D29) |
 | P4 | Los campos de escalamiento y box se agregan cuando funcionen | No mostrar información que aún no es real |
 | P5 | Un texto que no es JSON recibe 400 y uno de más de 10 KB recibe 413 | El 422 queda para eventos comprendidos y rechazados |
+| P6 | Una hora que no existió por el cambio de hora se rechaza (D30) | No se inventa una hora. Se revisa en T15 |
+| P7 | Los campos de más se ignoran y la categoría se acepta solo como número entero (D31) | Respeta el formato de los datos entregados |
 
 ## Preguntas abiertas
 
-No hay.
+Qué hacer con un evento cuya hora está muy en el futuro: se decide en T15.

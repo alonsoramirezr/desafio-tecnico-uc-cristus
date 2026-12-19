@@ -1,10 +1,11 @@
-package cl.urgencia.dominio;
+package cl.urgencia.domain;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaAccess;
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
@@ -18,22 +19,22 @@ class AislamientoDelDominioTest {
     @ArchTest
     static final ArchRule soloUsaJavaPuro = classes()
             .that()
-            .resideInAPackage("cl.urgencia.dominio..")
+            .resideInAPackage("cl.urgencia.domain..")
             .should()
             .onlyDependOnClassesThat()
-            .resideInAnyPackage("cl.urgencia.dominio..", "java.lang..", "java.util..", "java.time..");
+            .resideInAnyPackage("cl.urgencia.domain..", "java.lang..", "java.util..", "java.time..");
 
     @ArchTest
     static final ArchRule noConsultaLaHoraDelSistema = noClasses()
             .that()
-            .resideInAPackage("cl.urgencia.dominio..")
+            .resideInAPackage("cl.urgencia.domain..")
             .should()
             .accessTargetWhere(consultaLaHoraDelSistema());
 
     private static DescribedPredicate<JavaAccess<?>> consultaLaHoraDelSistema() {
         return DescribedPredicate.describe("consulta la hora del sistema", acceso -> {
-            var clase = acceso.getTargetOwner();
-            var metodo = acceso.getName();
+            JavaClass clase = acceso.getTargetOwner();
+            String metodo = acceso.getName();
             return (clase.getPackageName().startsWith("java.time") && metodo.equals("now"))
                     || (clase.isEquivalentTo(java.time.Clock.class) && metodo.startsWith("system"))
                     || (clase.isEquivalentTo(System.class)

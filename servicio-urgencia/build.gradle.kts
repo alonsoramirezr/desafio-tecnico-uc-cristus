@@ -1,6 +1,7 @@
 group = "cl.urgencia"
 
 dependencies {
+    implementation("org.springframework.boot:spring-boot-starter-validation")
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
 }
 

@@ -1,4 +1,4 @@
-package cl.urgencia.dominio;
+package cl.urgencia.domain.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -12,7 +12,7 @@ class TiemposObjetivoTest {
 
     @Test
     void entregaElTiempoDeCadaCategoria() {
-        var tiempos = new TiemposObjetivo(tiemposValidos());
+        TiemposObjetivo tiempos = new TiemposObjetivo(tiemposValidos());
 
         assertThat(tiempos.de(Categoria.C1)).isEqualTo(Duration.ZERO);
         assertThat(tiempos.de(Categoria.C3)).isEqualTo(Duration.ofMinutes(60));
@@ -20,7 +20,7 @@ class TiemposObjetivoTest {
 
     @Test
     void exigeUnTiempoParaCadaCategoria() {
-        var incompletos = tiemposValidos();
+        Map<Categoria, Duration> incompletos = tiemposValidos();
         incompletos.remove(Categoria.C4);
 
         assertThatThrownBy(() -> new TiemposObjetivo(incompletos))
@@ -30,7 +30,7 @@ class TiemposObjetivoTest {
 
     @Test
     void noAceptaTiemposNegativos() {
-        var negativos = tiemposValidos();
+        Map<Categoria, Duration> negativos = tiemposValidos();
         negativos.put(Categoria.C2, Duration.ofMinutes(-1));
 
         assertThatThrownBy(() -> new TiemposObjetivo(negativos))
@@ -40,8 +40,8 @@ class TiemposObjetivoTest {
 
     @Test
     void noCambiaAunqueCambieElMapaOriginal() {
-        var original = tiemposValidos();
-        var tiempos = new TiemposObjetivo(original);
+        Map<Categoria, Duration> original = tiemposValidos();
+        TiemposObjetivo tiempos = new TiemposObjetivo(original);
 
         original.put(Categoria.C3, Duration.ofMinutes(5));
 

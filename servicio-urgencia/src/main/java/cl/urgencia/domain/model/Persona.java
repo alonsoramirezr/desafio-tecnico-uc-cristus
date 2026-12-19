@@ -1,4 +1,4 @@
-package cl.urgencia.dominio;
+package cl.urgencia.domain.model;
 
 import java.time.Instant;
 

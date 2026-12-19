@@ -7,10 +7,10 @@
 
 ```mermaid
 flowchart LR
-  T[POST /eventos] --> L[LectorDeEventos] -->|Evento| R[RecibirEvento]
-  R --> P[Persona]
-  R --> U[(RepositorioUrgencia)]
-  J[GET /cola] --> C[ConsultarCola] --> U
+  T[POST /eventos] --> Q["EventoRequest + @Valid"] --> R[EventoServiceImpl]
+  R --> E[Evento] --> P[Persona]
+  R --> U[(UrgenciaRepositoryPort)]
+  J[GET /cola] --> C[ColaServiceImpl] --> U
   C --> O[Cola]
 ```
 
@@ -18,18 +18,21 @@ flowchart LR
 
 | Paquete | Pieza | Responsabilidad | Tarea |
 |---|---|---|---|
-| `dominio` | `Evento` | Los cinco tipos de evento, como tipo cerrado | T3 |
+| `domain.model` | `Evento` | Los cinco tipos de evento, como tipo cerrado. `crear` revisa los datos propios de cada tipo | T3, T4 |
 | | `Categoria`, `Estado` | Valores posibles | T3 |
 | | `Persona` | Estado y horas de cada etapa. No cambia: cada transición crea una nueva | T3, T7a |
 | | `TiemposObjetivo` | Minutos por categoría, recibidos desde fuera | T3 |
-| | `Resultado` | Aceptado, o rechazado con su motivo | T7a |
+| | `Result` | Éxito con su valor, o rechazo con mensaje y código | T4 |
 | | `Cola` 🧭 | Ordenar, y calcular espera y exceso | T7a, T8 |
-| `aplicacion` | `RecibirEvento` | Aplicar un evento a la vez | T7a |
-| | `ConsultarCola` | Elegir el instante y armar la cola | T8 |
-| | `RepositorioUrgencia` | Puerto: buscar y guardar personas, última hora y número del último triage | T7a |
-| `persistencia` | `RepositorioEnMemoria` | Implementación hasta el hito 2 | T7a |
-| `api` | `LectorDeEventos` | Validar el JSON y convertirlo en `Evento` | T4 |
-| | `EventoController`, `ColaController`, `ManejadorDeErrores` | Traducir entre HTTP y los casos de uso | T16, T8 |
+| `domain.ports.in` | `EventoUseCase`, `ColaUseCase` | Lo que se le puede pedir al dominio | T7a, T8 |
+| `domain.service` | `EventoServiceImpl` | Aplicar un evento a la vez | T7a |
+| | `ColaServiceImpl` | Elegir el instante y armar la cola | T8 |
+| `domain.ports.out` | `UrgenciaRepositoryPort` | Buscar y guardar personas, última hora y número del último triage | T7a |
+| `infrastructure.persistence` | Adaptador en memoria | Implementación hasta el hito 2 | T7a |
+| `infrastructure.web` | `EventoRequest` (en `dto`) | Campos del JSON, con validación de los datos comunes | T4 |
+| | `FechaHoraParser` | Convertir el texto de una hora en un instante; también servirá para `?en=` | T4 |
+| | `EventoController`, `ColaController`, `GlobalExceptionHandler` | Traducir entre HTTP y los casos de uso | T16, T8 |
+| `infrastructure.config` | `BeanConfig`, `UrgenciaProperties` | Crear los servicios y leer `application.yaml` | T3, T7a |
 
 Las dependencias van siempre hacia el dominio, y ArchUnit lo comprueba.
 
@@ -56,7 +59,7 @@ Se informa el instante porque puede no haberlo indicado quien consulta. Si aún 
 
 ## Un evento a la vez
 
-`RecibirEvento` procesa un evento por vez (C4). En memoria se logra con un bloqueo dentro del programa; el hito 2 lo reemplaza por la fila `control`.
+`EventoServiceImpl` procesa un evento por vez (C4). En memoria se logra con un bloqueo dentro del programa; el hito 2 lo reemplaza por la fila `control`.
 
 ## Pruebas
 
@@ -72,5 +75,5 @@ Se informa el instante porque puede no haberlo indicado quien consulta. Si aún 
 |---|---|---|
 | K1 | Los tiempos objetivo se leen de `application.yaml`, y una prueba los compara con el archivo entregado | El servicio no depende de un archivo externo para iniciar |
 | K2 | El dominio informa un rechazo como resultado, no con una excepción | Un rechazo es esperable y quien llama debe tratarlo |
-| K3 | Si un evento tiene varios errores, se informan todos | Quien envía corrige de una vez; cada corrección exige un `event_id` nuevo (D10) |
+| K3 | Si un evento tiene varios errores, se informa el primero | Es más simple y sigue el estilo de `Result`. A cambio, quien envía podría tener que corregir más de una vez, y cada corrección exige un `event_id` nuevo (D10). Reemplaza la decisión inicial de informarlos todos |
 | K4 | El puerto hacia los datos se crea desde ahora | El hito 2 cambia la memoria por PostgreSQL sin tocar las reglas |

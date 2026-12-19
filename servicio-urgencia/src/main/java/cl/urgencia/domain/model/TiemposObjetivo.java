@@ -1,4 +1,4 @@
-package cl.urgencia.dominio;
+package cl.urgencia.domain.model;
 
 import java.time.Duration;
 import java.util.Map;
@@ -7,8 +7,8 @@ import java.util.Map;
 public record TiemposObjetivo(Map<Categoria, Duration> porCategoria) {
 
     public TiemposObjetivo {
-        for (var categoria : Categoria.values()) {
-            var tiempo = porCategoria.get(categoria);
+        for (Categoria categoria : Categoria.values()) {
+            Duration tiempo = porCategoria.get(categoria);
             if (tiempo == null || tiempo.isNegative()) {
                 throw new IllegalArgumentException("Tiempo objetivo ausente o negativo para " + categoria);
             }

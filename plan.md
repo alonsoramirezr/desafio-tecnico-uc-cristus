@@ -43,12 +43,17 @@ Las demás versiones se fijan en la primera tarea.
 
 ```text
 servicio-urgencia/
-  dominio/      Reglas puras: estados, cola, escalamiento, saturación
-  aplicacion/   Casos de uso: procesar evento, consultar cola, pedir box, revisar atrasos
-  camas/        Conector con tiempo máximo, reintentos y procesador de solicitudes
-  persistencia/ JPA, SQL a mano y migraciones
-  api/          Endpoints HTTP
-  carga/        Comando que envía eventos.jsonl a la API, con opción --hasta
+  domain/
+    model/        Conceptos y reglas puras: eventos, personas, cola, escalamiento, saturación
+    ports/in/     Casos de uso que ofrece el dominio
+    ports/out/    Lo que el dominio necesita: base de datos, camas y reloj
+    service/      Implementación de los casos de uso, sin Spring
+  infrastructure/
+    web/          Endpoints HTTP, con sus DTO en web/dto
+    persistence/  JPA, SQL a mano y migraciones
+    camas/        Conector con tiempo máximo, reintentos y procesador de solicitudes
+    carga/        Comando que envía eventos.jsonl a la API, con opción --hasta
+    config/       Configuración de Spring y creación de los servicios
 simulador-camas/  Programa independiente; solo se comunica por HTTP
 05_urgencia/      Archivos entregados, sin modificar
 ```
@@ -236,6 +241,8 @@ Las decisiones tomadas figuran como **Aprobada**. Alonso decidió cada punto, y 
 | J7 | ¿Cómo se vigila que el dominio siga aislado? | ArchUnit, módulo de Gradle aparte | — | **Aprobada: ArchUnit**, que también detecta el uso de la hora del sistema (T3) |
 | J8 | ¿Cómo se divide el hito 1? | Slices con API, slices solo de reglas, por piezas | Por piezas | **Aprobada: 5 slices con API** y estado en memoria hasta el hito 2 |
 | J9 | ¿Qué recibe quien envía algo que no es un evento legible? | 400 y 413, o 422 para todo | — | **Aprobada: 400** si no es JSON y **413** si supera 10 KB |
+| J10 | ¿Cómo se validan y convierten las peticiones? | DTO plano y `Result`, un DTO por tipo con mapper, clase propia que lee el JSON | Clase propia | **Aprobada: DTO plano**, con anotaciones para los datos comunes, y el dominio revisa los propios de cada tipo (T4) |
+| J11 | ¿Qué estructura y estilo de código se usan? | Los de Asteroid Alert, proyecto anterior de Alonso; otros | Paquetes `dominio`, `aplicacion`, `api` y `persistencia` | **Aprobada: los de Asteroid Alert**: `domain` (`model`, `ports`, `service`) e `infrastructure` (T4) |
 
 ## 8. Riesgos
 
@@ -285,6 +292,10 @@ Son piezas cortas que concentran decisiones de negocio y conviene dominar para l
 
 - Nombres tomados de la spec: español para los conceptos de urgencia e inglés para los términos técnicos (`TriageController`).
 - Métodos cortos, con un solo propósito.
+- Fuera del dominio se prefieren las herramientas de Spring (validaciones, configuración, mappers) antes que código propio.
+- DTO como `record` planos; servicios `XServiceImpl` que implementan `XUseCase`, creados en `BeanConfig`.
+- Un rechazo esperable se devuelve con `Result`; el código HTTP se decide en `web`.
+- Tipos explícitos en vez de `var`.
 - Objetos inmutables en el dominio.
 - Sin valores sueltos: cada límite tiene nombre o está en la configuración.
 - Comentarios solo para explicar por qué, citando el requisito cuando ayude.
