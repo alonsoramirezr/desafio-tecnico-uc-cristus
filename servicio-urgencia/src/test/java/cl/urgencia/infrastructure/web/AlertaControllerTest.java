@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import cl.urgencia.PruebaConPostgres;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.hamcrest.Matchers;
@@ -14,7 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -23,8 +23,7 @@ import tools.jackson.databind.json.JsonMapper;
 /** Las alertas por HTTP, con los eventos entregados (spec del slice 4). Cada prueba parte sin alertas. */
 @SpringBootTest
 @AutoConfigureMockMvc
-@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-class AlertaControllerTest {
+class AlertaControllerTest extends PruebaConPostgres {
 
     private static final Path EVENTOS = Path.of("../05_urgencia/eventos.jsonl");
     private static final JsonMapper JSON = new JsonMapper();
@@ -43,7 +42,7 @@ class AlertaControllerTest {
     void e8LaQuintaPersonaEnC3GeneraUnaAlertaVisible() throws Exception {
         enviarHasta("2026-12-16T07:14");
 
-        consultar("/api/v1/alertas")
+        consultar("/api/v1/alertas?tipo=SATURACION")
                 .andExpect(status().isOk())
                 .andExpect(content().json("""
                         {"alertas": [

@@ -1,6 +1,16 @@
 spring:
   application:
     name: servicio-urgencia
+  # La contraseña viene de .env, que no se sube al repositorio (plan.md, H4).
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:urgencia}
+    username: ${DB_USER:urgencia}
+    password: ${DB_PASSWORD:}
+  jpa:
+    # Flyway crea las tablas; JPA solo comprueba que coincidan (plan.md, sección 2).
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
   jackson:
     # La categoría debe llegar como 3, no como "3" ni 3.0 (spec.md, D31).
     mapper:
@@ -27,3 +37,13 @@ urgencia:
   saturacion:
     personas: 5
     pausa: 60m
+  # Qué hora mide las esperas: la de los eventos (demo) o la real (operación). Cuánto puede adelantarse un evento
+  # respecto de esa hora antes de rechazarse (spec.md, D38 y D39).
+  reloj:
+    modo: eventos
+    margen-futuro-eventos: 24h
+    margen-futuro-real: 5m
+  # Cada cuánto se revisan atrasos y escalamientos sin esperar un evento (plan.md, E2).
+  revision:
+    activa: true
+    cada: 30s

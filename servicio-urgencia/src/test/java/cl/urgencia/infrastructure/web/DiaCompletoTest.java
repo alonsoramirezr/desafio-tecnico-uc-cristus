@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import cl.urgencia.PruebaConPostgres;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -16,7 +17,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -24,8 +24,7 @@ import tools.jackson.databind.json.JsonMapper;
 /** Los archivos entregados de principio a fin, contra los resultados esperados (CA7 y CA8). */
 @SpringBootTest
 @AutoConfigureMockMvc
-@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-class DiaCompletoTest {
+class DiaCompletoTest extends PruebaConPostgres {
 
     private static final Path EVENTOS = Path.of("../05_urgencia/eventos.jsonl");
     private static final JsonMapper JSON = new JsonMapper();
@@ -62,7 +61,7 @@ class DiaCompletoTest {
         Resumen resumen = enviarHasta("2026-12-16T23:59");
 
         assertThat(resumen.porCodigo()).isEqualTo(Map.of(201, 298, 200, 9, 422, 4));
-        List<String> horas = consultar("/api/v1/alertas")
+        List<String> horas = consultar("/api/v1/alertas?tipo=SATURACION")
                 .get("alertas")
                 .valueStream()
                 .map(alerta -> alerta.get("hora").asString().substring(0, 16))
@@ -73,6 +72,23 @@ class DiaCompletoTest {
                         .valueStream()
                         .map(JsonNode::asString)
                         .toList());
+    }
+
+    @Test
+    void elDiaCompletoAvisaElTiempoExcedidoYElEscalamientoUnaVezPorPersona() throws Exception {
+        enviarHasta("2026-12-16T23:59");
+
+        List<String> excedidos = consultar("/api/v1/alertas?tipo=TIEMPO_EXCEDIDO")
+                .get("alertas")
+                .valueStream()
+                .map(alerta -> alerta.get("paciente_ids").get(0).asString())
+                .toList();
+        assertThat(excedidos).isNotEmpty().doesNotHaveDuplicates();
+        // Con el reloj de eventos se detecta con el primer evento después de las 11:00, que llega a las 11:08.
+        assertThat(jdbcTemplate.queryForList(
+                        "select detalle from historial where paciente_id = 'PAC-104' and tipo = 'ESCALAMIENTO'",
+                        String.class))
+                .containsExactly("escalada de C4 a C3: espera 248 min > 2 x 120 min");
     }
 
     /** Envía, en el orden del archivo, los eventos con hora hasta el corte indicado. */

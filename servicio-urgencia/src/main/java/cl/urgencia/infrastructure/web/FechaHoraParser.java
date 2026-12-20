@@ -34,12 +34,11 @@ public class FechaHoraParser {
         }
     }
 
+    /**
+     * Si la hora ocurrió dos veces por el cambio de hora, atZone elige la primera. Si no existió, la corre a la hora
+     * válida siguiente (D30).
+     */
     private Result<Instant> parseSinZona(LocalDateTime hora) {
-        // Java correría una hora inexistente sin avisar.
-        if (zonaHoraria.getRules().getValidOffsets(hora).isEmpty()) {
-            return Result.fail("la hora no existió por el cambio de hora", "FECHA_HORA_INEXISTENTE");
-        }
-        // Si la hora ocurrió dos veces, atZone elige la primera.
         return Result.ok(hora.atZone(zonaHoraria).toInstant());
     }
 }

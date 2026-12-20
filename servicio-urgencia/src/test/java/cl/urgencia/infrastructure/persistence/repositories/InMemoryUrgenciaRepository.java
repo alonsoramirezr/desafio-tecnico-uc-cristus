@@ -1,30 +1,73 @@
-package cl.urgencia.infrastructure.persistence;
+package cl.urgencia.infrastructure.persistence.repositories;
 
 import cl.urgencia.domain.model.Alerta;
+import cl.urgencia.domain.model.EntradaHistorial;
 import cl.urgencia.domain.model.Estado;
 import cl.urgencia.domain.model.EventoRegistrado;
 import cl.urgencia.domain.model.Persona;
 import cl.urgencia.domain.model.TipoAlerta;
+import cl.urgencia.domain.model.TipoEntrada;
 import cl.urgencia.domain.ports.out.UrgenciaRepositoryPort;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Queue;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicLong;
-import org.springframework.stereotype.Repository;
+import java.util.stream.Collectors;
 
-/** Los datos se pierden al reiniciar. El hito 2 lo reemplaza por PostgreSQL. */
-@Repository
+/** Datos en memoria, para probar las reglas sin base de datos (plan.md, F1). */
 public class InMemoryUrgenciaRepository implements UrgenciaRepositoryPort {
 
     private final Map<String, Persona> personas = new ConcurrentHashMap<>();
     private final Queue<EventoRegistrado> eventos = new ConcurrentLinkedQueue<>();
     private final Queue<Alerta> alertas = new ConcurrentLinkedQueue<>();
+    private final Queue<EntradaHistorial> historial = new ConcurrentLinkedQueue<>();
     private final AtomicLong ultimoOrdenTriage = new AtomicLong();
     private volatile Instant ultimaHora;
+
+    @Override
+    public void bloquearProcesamiento() {
+        // EventoServiceImpl ya es synchronized.
+    }
+
+    @Override
+    public Optional<Persona> findEnAtencionConBox(String box) {
+        return personas.values().stream()
+                .filter(persona -> persona.estado() == Estado.EN_ATENCION && box.equals(persona.box()))
+                .findFirst();
+    }
+
+    @Override
+    public Set<String> findPacientesConAlerta(TipoAlerta tipo) {
+        return alertas.stream()
+                .filter(alerta -> alerta.tipo() == tipo && tipo == TipoAlerta.TIEMPO_EXCEDIDO)
+                .map(alerta -> alerta.pacienteIds().getFirst())
+                .collect(Collectors.toSet());
+    }
+
+    @Override
+    public void saveHistorial(EntradaHistorial entrada) {
+        historial.add(entrada);
+    }
+
+    @Override
+    public List<EntradaHistorial> findHistorial(String pacienteId) {
+        return historial.stream()
+                .filter(entrada -> entrada.pacienteId().equals(pacienteId))
+                .toList();
+    }
+
+    @Override
+    public Set<String> findPacientesEscalados() {
+        return historial.stream()
+                .filter(entrada -> entrada.tipo() == TipoEntrada.ESCALAMIENTO)
+                .map(EntradaHistorial::pacienteId)
+                .collect(Collectors.toSet());
+    }
 
     @Override
     public Optional<Persona> findPersona(String pacienteId) {

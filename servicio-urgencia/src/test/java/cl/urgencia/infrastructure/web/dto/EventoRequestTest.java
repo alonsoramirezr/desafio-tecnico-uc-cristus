@@ -3,6 +3,7 @@ package cl.urgencia.infrastructure.web.dto;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import cl.urgencia.PruebaConPostgres;
 import cl.urgencia.domain.model.Evento;
 import cl.urgencia.domain.model.Result;
 import cl.urgencia.infrastructure.web.FechaHoraParser;
@@ -22,7 +23,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /** Usa el JsonMapper y el Validator del servicio, los mismos que aplicará @Valid en el controlador. */
 @SpringBootTest
-class EventoRequestTest {
+class EventoRequestTest extends PruebaConPostgres {
 
     private static final Path EVENTOS_ENTREGADOS = Path.of("../05_urgencia/eventos.jsonl");
 

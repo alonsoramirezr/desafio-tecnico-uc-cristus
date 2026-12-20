@@ -1,18 +1,26 @@
 package cl.urgencia.domain.ports.out;
 
 import cl.urgencia.domain.model.Alerta;
+import cl.urgencia.domain.model.EntradaHistorial;
 import cl.urgencia.domain.model.EventoRegistrado;
 import cl.urgencia.domain.model.Persona;
 import cl.urgencia.domain.model.TipoAlerta;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public interface UrgenciaRepositoryPort {
+
+    /** Espera a que termine cualquier otro procesamiento: los eventos se aplican de a uno (C4). */
+    void bloquearProcesamiento();
 
     Optional<Persona> findPersona(String pacienteId);
 
     List<Persona> findEnEspera();
+
+    /** Quien está en atención en ese box, si hay alguien (FR6). */
+    Optional<Persona> findEnAtencionConBox(String box);
 
     void save(Persona persona);
 
@@ -35,6 +43,17 @@ public interface UrgenciaRepositoryPort {
     List<Alerta> findAlertas();
 
     Optional<Alerta> findUltimaAlerta(TipoAlerta tipo);
+
+    /** Las personas que ya tienen una alerta de ese tipo. */
+    Set<String> findPacientesConAlerta(TipoAlerta tipo);
+
+    void saveHistorial(EntradaHistorial entrada);
+
+    /** En el orden en que se registró (FR26). */
+    List<EntradaHistorial> findHistorial(String pacienteId);
+
+    /** Las personas cuyo escalamiento ya quedó en el historial. */
+    Set<String> findPacientesEscalados();
 
     /** Entrega un número mayor en cada llamada. Es el último desempate de la cola (D16). */
     long nextOrdenTriage();

@@ -1,0 +1,21 @@
+# Base de datos del servicio de urgencia. T31 agrega los dos programas.
+# Uso: cp .env.example .env (y cambiar la contraseña), luego docker compose up -d
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: urgencia
+      POSTGRES_USER: urgencia
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
+    # Solo accesible desde este computador (plan.md, H1).
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - datos-urgencia:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U urgencia -d urgencia"]
+      interval: 2s
+      retries: 15
+
+volumes:
+  datos-urgencia:

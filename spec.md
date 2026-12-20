@@ -178,6 +178,9 @@ CA1 a CA6 vienen del enunciado, CA7 y CA8 de los ejemplos entregados y CA9 de la
 | D36 | El comando de carga es una tarea de Gradle: `./gradlew cargarEventos` | No exige construir otro programa, y llama a la API igual que lo haría el sistema de triage |
 | D37 | `--hasta` se escribe como fecha y hora, igual que `GET /cola?en=` | Una sola forma de escribir instantes en todo el sistema |
 | D38 | Se rechaza un evento con hora muy en el futuro (`FECHA_HORA_FUTURA`): más de 5 minutos después de la hora real en operación, o más de 24 horas después del último evento aceptado en la demo. Ambos márgenes son configurables | Adelantaría la hora de la cola y todos figurarían atrasados. Los datos entregados no lo activan |
+| D39 | Por defecto, las esperas se miden con el reloj de los eventos; en operación se configura la hora real | Los datos son del 16-12-2026: con la hora real, todas las personas figurarían con días de espera |
+| D40 | La alerta de tiempo excedido lleva la hora en que se detectó | Es cuando el jefe de turno pudo enterarse, y la lista de alertas queda en orden |
+| D41 | En el hito 2 se advierte el box ocupado por otra persona en atención; el box distinto del asignado se advierte con las solicitudes de box (T28) | El box asignado no existe hasta el hito 5 |
 
 ## 10. Preguntas abiertas
 

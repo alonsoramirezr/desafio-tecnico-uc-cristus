@@ -5,6 +5,7 @@ import cl.urgencia.domain.model.Persona;
 import cl.urgencia.domain.model.Result;
 import cl.urgencia.domain.model.TiemposObjetivo;
 import cl.urgencia.domain.ports.in.ColaUseCase;
+import cl.urgencia.domain.ports.out.RelojUrgenciaPort;
 import cl.urgencia.domain.ports.out.UrgenciaRepositoryPort;
 import java.time.Instant;
 import java.util.List;
@@ -14,10 +15,15 @@ public class ColaServiceImpl implements ColaUseCase {
 
     private final UrgenciaRepositoryPort urgenciaRepositoryPort;
     private final TiemposObjetivo tiemposObjetivo;
+    private final RelojUrgenciaPort relojUrgenciaPort;
 
-    public ColaServiceImpl(UrgenciaRepositoryPort urgenciaRepositoryPort, TiemposObjetivo tiemposObjetivo) {
+    public ColaServiceImpl(
+            UrgenciaRepositoryPort urgenciaRepositoryPort,
+            TiemposObjetivo tiemposObjetivo,
+            RelojUrgenciaPort relojUrgenciaPort) {
         this.urgenciaRepositoryPort = urgenciaRepositoryPort;
         this.tiemposObjetivo = tiemposObjetivo;
+        this.relojUrgenciaPort = relojUrgenciaPort;
     }
 
     @Override
@@ -27,7 +33,7 @@ public class ColaServiceImpl implements ColaUseCase {
         Optional<Instant> ultimaHora = urgenciaRepositoryPort.findUltimaHora();
 
         if (instante == null) {
-            return Result.ok(Cola.en(ultimaHora.orElse(null), enEspera, tiemposObjetivo));
+            return Result.ok(Cola.en(relojUrgenciaPort.ahora().orElse(null), enEspera, tiemposObjetivo));
         }
         if (ultimaHora.isPresent() && instante.isBefore(ultimaHora.get())) {
             return Result.fail(
