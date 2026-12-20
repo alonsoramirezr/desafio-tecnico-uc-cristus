@@ -64,7 +64,7 @@ Al terminar: ver en la cola a las personas escaladas y por qué.
 
 Al terminar: consultar la alerta cuando hay 5 o más personas en C3.
 
-- [ ] **T9.** Decidir cuándo hay alerta de saturación. — FR21, FR22, G1
+- [x] **T9.** Decidir cuándo hay alerta de saturación. — FR21, FR22, G1
   - *Verificación:* 4 y 5 personas, 59 y 60 minutos, y un evento atrasado.
 - [ ] **T17b.** `GET /alertas`, con filtro por tipo. — FR32
   - *Verificación:* la quinta persona en C3 genera una alerta visible por HTTP.

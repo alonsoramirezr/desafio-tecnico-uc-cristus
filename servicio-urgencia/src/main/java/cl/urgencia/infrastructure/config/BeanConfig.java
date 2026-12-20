@@ -2,9 +2,11 @@ package cl.urgencia.infrastructure.config;
 
 import cl.urgencia.domain.model.ReglaSaturacion;
 import cl.urgencia.domain.model.TiemposObjetivo;
+import cl.urgencia.domain.ports.in.AlertaUseCase;
 import cl.urgencia.domain.ports.in.ColaUseCase;
 import cl.urgencia.domain.ports.in.EventoUseCase;
 import cl.urgencia.domain.ports.out.UrgenciaRepositoryPort;
+import cl.urgencia.domain.service.AlertaServiceImpl;
 import cl.urgencia.domain.service.ColaServiceImpl;
 import cl.urgencia.domain.service.EventoServiceImpl;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -38,5 +40,10 @@ public class BeanConfig {
     @Bean
     public ColaUseCase colaUseCase(UrgenciaRepositoryPort urgenciaRepositoryPort, TiemposObjetivo tiemposObjetivo) {
         return new ColaServiceImpl(urgenciaRepositoryPort, tiemposObjetivo);
+    }
+
+    @Bean
+    public AlertaUseCase alertaUseCase(UrgenciaRepositoryPort urgenciaRepositoryPort) {
+        return new AlertaServiceImpl(urgenciaRepositoryPort);
     }
 }
