@@ -66,16 +66,16 @@ Al terminar: consultar la alerta cuando hay 5 o más personas en C3.
 
 - [x] **T9.** Decidir cuándo hay alerta de saturación. — FR21, FR22, G1
   - *Verificación:* 4 y 5 personas, 59 y 60 minutos, y un evento atrasado.
-- [ ] **T17b.** `GET /alertas`, con filtro por tipo. — FR32
+- [x] **T17b.** `GET /alertas`, con filtro por tipo. — FR32
   - *Verificación:* la quinta persona en C3 genera una alerta visible por HTTP.
 
 ### S5. Cargar el día completo
 
 Al terminar: cargar las 12 horas con un comando y comparar con lo esperado.
 
-- [ ] **T10.** Procesar el día completo en memoria con los archivos entregados. — FR3, CA7, CA8, F4
+- [x] **T10.** Procesar el día completo en memoria con los archivos entregados. — FR3, CA7, CA8, F4
   - *Verificación:* cola de las 12:00, 5 duplicados, 4 rechazos y 11 alertas.
-- [ ] **T19.** Comando que carga `eventos.jsonl` por la API, con `--hasta`. — A4, CA7, CA8
+- [x] **T19.** Comando que carga `eventos.jsonl` por la API, con `--hasta`. — A4, CA7, CA8
   - *Verificación:* muestra 298 aceptados, 9 duplicados y 4 rechazados; repetirlo da 311 duplicados.
 
 ## Hito 2: guardar el estado
