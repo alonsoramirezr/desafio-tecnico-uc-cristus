@@ -18,7 +18,8 @@ class EsquemaTest extends PruebaConPostgres {
         List<String> tablas = jdbcTemplate.queryForList(
                 "select table_name from information_schema.tables where table_schema = 'public'", String.class);
 
-        assertThat(tablas).contains("evento", "persona", "alerta", "historial", "control", "flyway_schema_history");
+        assertThat(tablas)
+                .contains("evento", "persona", "alerta", "aviso", "historial", "control", "flyway_schema_history");
         assertThat(jdbcTemplate.queryForObject("select count(*) from control", Integer.class))
                 .isEqualTo(1);
     }

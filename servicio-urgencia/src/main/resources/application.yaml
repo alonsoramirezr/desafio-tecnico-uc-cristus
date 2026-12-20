@@ -47,3 +47,8 @@ urgencia:
   revision:
     activa: true
     cada: 30s
+  # Cada cuánto se leen de la base los avisos nuevos, y cada cuánto se envía un latido por la conexión (plan.md, G3, y
+  # spec.md, D45).
+  avisos:
+    cada: 1s
+    latido: 15s

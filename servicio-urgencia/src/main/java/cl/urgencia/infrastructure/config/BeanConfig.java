@@ -3,14 +3,18 @@ package cl.urgencia.infrastructure.config;
 import cl.urgencia.domain.model.ReglaSaturacion;
 import cl.urgencia.domain.model.TiemposObjetivo;
 import cl.urgencia.domain.ports.in.AlertaUseCase;
+import cl.urgencia.domain.ports.in.AvisoUseCase;
 import cl.urgencia.domain.ports.in.ColaUseCase;
 import cl.urgencia.domain.ports.in.EventoUseCase;
+import cl.urgencia.domain.ports.in.PersonaUseCase;
 import cl.urgencia.domain.ports.in.RevisionUseCase;
 import cl.urgencia.domain.ports.out.RelojUrgenciaPort;
 import cl.urgencia.domain.ports.out.UrgenciaRepositoryPort;
 import cl.urgencia.domain.service.AlertaServiceImpl;
+import cl.urgencia.domain.service.AvisoServiceImpl;
 import cl.urgencia.domain.service.ColaServiceImpl;
 import cl.urgencia.domain.service.EventoServiceImpl;
+import cl.urgencia.domain.service.PersonaServiceImpl;
 import cl.urgencia.domain.service.RevisionServiceImpl;
 import cl.urgencia.infrastructure.reloj.RelojDeEventos;
 import cl.urgencia.infrastructure.reloj.RelojReal;
@@ -86,5 +90,15 @@ public class BeanConfig {
     @Bean
     public AlertaUseCase alertaUseCase(UrgenciaRepositoryPort urgenciaRepositoryPort) {
         return new AlertaServiceImpl(urgenciaRepositoryPort);
+    }
+
+    @Bean
+    public PersonaUseCase personaUseCase(UrgenciaRepositoryPort urgenciaRepositoryPort) {
+        return new PersonaServiceImpl(urgenciaRepositoryPort);
+    }
+
+    @Bean
+    public AvisoUseCase avisoUseCase(UrgenciaRepositoryPort urgenciaRepositoryPort) {
+        return new AvisoServiceImpl(urgenciaRepositoryPort);
     }
 }

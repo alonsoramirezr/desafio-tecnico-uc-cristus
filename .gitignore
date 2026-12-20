@@ -3,8 +3,11 @@
 .kotlin/
 build/
 
-# Configuración local y secretos (H4)
+# Configuración local y secretos (H4): ningún archivo .env sube, salvo el ejemplo sin credenciales reales
 .env
+.env.*
+*.env
+!.env.example
 
 # Editores y sistema
 .idea/

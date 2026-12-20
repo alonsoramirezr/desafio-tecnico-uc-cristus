@@ -1,6 +1,8 @@
 package cl.urgencia.domain.ports.out;
 
 import cl.urgencia.domain.model.Alerta;
+import cl.urgencia.domain.model.Aviso;
+import cl.urgencia.domain.model.AvisoEmitido;
 import cl.urgencia.domain.model.EntradaHistorial;
 import cl.urgencia.domain.model.EventoRegistrado;
 import cl.urgencia.domain.model.Persona;
@@ -46,6 +48,18 @@ public interface UrgenciaRepositoryPort {
 
     /** Las personas que ya tienen una alerta de ese tipo. */
     Set<String> findPacientesConAlerta(TipoAlerta tipo);
+
+    /**
+     * Se guarda con el procesamiento bloqueado, así los números se confirman en orden y quien lee los avisos nuevos no se
+     * salta ninguno (G3).
+     */
+    void saveAviso(Aviso aviso);
+
+    /** Los avisos con número mayor, en orden. */
+    List<AvisoEmitido> findAvisosDespuesDe(long id);
+
+    /** El número del último aviso, o 0 si no hay. */
+    long findUltimoAvisoId();
 
     void saveHistorial(EntradaHistorial entrada);
 

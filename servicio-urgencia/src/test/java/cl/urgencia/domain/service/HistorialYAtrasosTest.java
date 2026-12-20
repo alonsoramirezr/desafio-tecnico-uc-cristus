@@ -8,6 +8,8 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import cl.urgencia.domain.RelojFijo;
 import cl.urgencia.domain.model.Alerta;
+import cl.urgencia.domain.model.Aviso;
+import cl.urgencia.domain.model.AvisoEmitido;
 import cl.urgencia.domain.model.EntradaHistorial;
 import cl.urgencia.domain.model.EventoRecibido;
 import cl.urgencia.domain.model.Registro;
@@ -15,6 +17,7 @@ import cl.urgencia.domain.model.TipoAlerta;
 import cl.urgencia.domain.model.TipoEntrada;
 import cl.urgencia.infrastructure.persistence.repositories.InMemoryUrgenciaRepository;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -86,6 +89,25 @@ class HistorialYAtrasosTest {
         assertThat(repository.findHistorial("PAC-1"))
                 .extracting(EntradaHistorial::tipo)
                 .containsOnlyOnce(TipoEntrada.ALERTA);
+    }
+
+    @Test
+    void cadaAlertaQuedaComoAvisoEnElOrdenEnQueSeEmitio() {
+        for (int i = 1; i <= 5; i++) {
+            enviar("PAC-" + i, "llegada", "09:0" + i, null, null);
+            enviar("PAC-" + i, "triage", "09:0" + i, 3, null);
+        }
+        List<Alerta> alertas = new ArrayList<>(repository.findAlertas());
+        alertas.addAll(enviar("PAC-9", "llegada", "10:02", null, null).alertas());
+
+        assertThat(repository.findAvisosDespuesDe(0))
+                .extracting(AvisoEmitido::aviso)
+                .containsExactlyElementsOf(alertas.stream().map(Aviso::de).toList());
+        assertThat(repository.findAvisosDespuesDe(0))
+                .extracting(AvisoEmitido::id)
+                .startsWith(1L, 2L);
+        assertThat(repository.findAvisosDespuesDe(0).getFirst().aviso().tipo()).isEqualTo("SATURACION");
+        assertThat(repository.findAvisosDespuesDe(1)).hasSize(alertas.size() - 1);
     }
 
     @Test

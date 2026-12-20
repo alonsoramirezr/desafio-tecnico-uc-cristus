@@ -121,6 +121,49 @@
         },
         "description": "Alertas emitidas, de la más antigua a la más reciente. Activa el filtro tipo para ver solo las de ese tipo; un tipo que no existe responde 400."
       }
+    },
+    {
+      "name": "Ver el registro de una persona",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/personas/PAC-104/registro",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "personas",
+            "PAC-104",
+            "registro"
+          ]
+        },
+        "description": "Historial de la persona: cambios de estado, rechazos, advertencias, escalamiento y alertas, en el orden en que se registraron. Una persona sin registro responde 404."
+      }
+    },
+    {
+      "name": "Recibir avisos en vivo",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Last-Event-ID",
+            "value": "0",
+            "disabled": true
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/avisos/en-vivo",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "avisos",
+            "en-vivo"
+          ]
+        },
+        "description": "Conexión abierta (Server-Sent Events): llega cada aviso nuevo, con un latido cada 15 s. Activa Last-Event-ID con el número del último aviso recibido para recibir también los perdidos."
+      }
     }
   ]
 }

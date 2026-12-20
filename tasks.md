@@ -96,9 +96,9 @@ Reemplaza la memoria por PostgreSQL. Las pruebas del hito 1 deben seguir pasando
 
 ## Hito 3: historial y avisos en vivo
 
-- [ ] **T17c.** `GET /personas/{id}/registro`. — FR26
+- [x] **T17c.** `GET /personas/{id}/registro`. — FR26
   - *Verificación:* muestra todos los cambios de PAC-104, con su escalamiento.
-- [ ] **T18.** Avisos en vivo. — FR32, A3, G3
+- [x] **T18.** Avisos en vivo. — FR32, A3, G3
   - *Verificación:* una alerta llega a quien está conectado y, al reconectar, se recuperan los avisos perdidos.
 
 ## Hito 4: simulador de camas

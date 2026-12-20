@@ -1,6 +1,7 @@
 package cl.urgencia.domain.service;
 
 import cl.urgencia.domain.model.Alerta;
+import cl.urgencia.domain.model.Aviso;
 import cl.urgencia.domain.model.Cola;
 import cl.urgencia.domain.model.EntradaHistorial;
 import cl.urgencia.domain.model.Escalamiento;
@@ -48,6 +49,7 @@ public class RevisorDeAtrasos {
         long objetivoMin = tiemposObjetivo.de(enCola.persona().categoria()).toMinutes();
         Alerta alerta = Alerta.tiempoExcedido(cola.instante(), enCola, objetivoMin);
         urgenciaRepositoryPort.saveAlerta(alerta);
+        urgenciaRepositoryPort.saveAviso(Aviso.de(alerta));
         urgenciaRepositoryPort.saveHistorial(new EntradaHistorial(
                 enCola.persona().pacienteId(), cola.instante(), TipoEntrada.ALERTA, alerta.detalle(), null));
         return alerta;

@@ -33,7 +33,7 @@ public abstract class PruebaConPostgres {
 
     @BeforeEach
     void vaciarTablas() {
-        jdbcTemplate.execute("truncate evento, persona, alerta, historial restart identity");
+        jdbcTemplate.execute("truncate evento, persona, alerta, aviso, historial restart identity");
         jdbcTemplate.execute("update control set ultima_hora = null");
         jdbcTemplate.execute("alter sequence orden_triage restart");
     }
