@@ -7,6 +7,10 @@
     {
       "key": "baseUrl",
       "value": "http://localhost:8080/api/v1"
+    },
+    {
+      "key": "camasUrl",
+      "value": "http://localhost:8081"
     }
   ],
   "item": [
@@ -164,6 +168,90 @@
         },
         "description": "Conexión abierta (Server-Sent Events): llega cada aviso nuevo, con un latido cada 15 s. Activa Last-Event-ID con el número del último aviso recibido para recibir también los perdidos."
       }
+    },
+    {
+      "name": "Simulador de camas",
+      "item": [
+        {
+          "name": "Asignar box",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{camasUrl}}/asignar",
+              "host": [
+                "{{camasUrl}}"
+              ],
+              "path": [
+                "asignar"
+              ]
+            },
+            "description": "Asigna el box libre de menor número. Repetir con la misma clave devuelve el mismo box. Demora de 0 a 6 s y falla con 503 el 20% de las veces; sin boxes responde 409 SIN_BOXES.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paciente_id\": \"PAC-201\",\n  \"clave\": \"clave-PAC-201\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Liberar box",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{camasUrl}}/liberar",
+              "host": [
+                "{{camasUrl}}"
+              ],
+              "path": [
+                "liberar"
+              ]
+            },
+            "description": "Libera el box de la clave y la anula: una asignación posterior con ella responde 409 CLAVE_LIBERADA. Repetirlo no tiene efecto.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clave\": \"clave-PAC-201\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ver estado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{camasUrl}}/estado",
+              "host": [
+                "{{camasUrl}}"
+              ],
+              "path": [
+                "estado"
+              ]
+            },
+            "description": "Asignaciones vigentes y boxes libres. Sirve para comprobar que nadie tiene dos boxes."
+          }
+        }
+      ]
     }
   ]
 }
