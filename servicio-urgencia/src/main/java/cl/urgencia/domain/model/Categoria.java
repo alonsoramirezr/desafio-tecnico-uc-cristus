@@ -13,6 +13,11 @@ public enum Categoria {
         return values()[numero - 1];
     }
 
+    /** La categoría inmediatamente superior. C1 no tiene una. */
+    public Categoria masGrave() {
+        return values()[ordinal() - 1];
+    }
+
     public int numero() {
         return ordinal() + 1;
     }
