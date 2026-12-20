@@ -2,6 +2,7 @@ package cl.urgencia.domain.service;
 
 import static cl.urgencia.domain.ReglasDePrueba.SATURACION;
 import static cl.urgencia.domain.ReglasDePrueba.TIEMPOS;
+import static cl.urgencia.domain.ReglasDePrueba.relojDeEventos;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cl.urgencia.domain.model.Alerta;
@@ -12,7 +13,7 @@ import cl.urgencia.domain.model.EventoRegistrado;
 import cl.urgencia.domain.model.Persona;
 import cl.urgencia.domain.model.Registro;
 import cl.urgencia.domain.model.TipoAlerta;
-import cl.urgencia.infrastructure.persistence.InMemoryUrgenciaRepository;
+import cl.urgencia.infrastructure.persistence.repositories.InMemoryUrgenciaRepository;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +28,8 @@ class EventoServiceImplTest {
     private static final Instant HORA = Instant.parse("2026-12-16T09:00:00Z");
 
     private final InMemoryUrgenciaRepository repository = new InMemoryUrgenciaRepository();
-    private final EventoServiceImpl service = new EventoServiceImpl(repository, TIEMPOS, SATURACION);
+    private final EventoServiceImpl service =
+            new EventoServiceImpl(repository, TIEMPOS, SATURACION, relojDeEventos(repository));
     private int eventos;
 
     @Test

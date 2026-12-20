@@ -1,11 +1,14 @@
 package cl.urgencia.infrastructure.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
+import cl.urgencia.PruebaConPostgres;
 import cl.urgencia.domain.model.Categoria;
 import cl.urgencia.domain.model.ReglaSaturacion;
 import cl.urgencia.domain.model.TiemposObjetivo;
-import cl.urgencia.infrastructure.persistence.InMemoryUrgenciaRepository;
+import cl.urgencia.domain.ports.out.UrgenciaRepositoryPort;
+import cl.urgencia.infrastructure.persistence.repositories.InMemoryUrgenciaRepository;
 import java.nio.file.Path;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
@@ -13,11 +16,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.transaction.PlatformTransactionManager;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest
-class BeanConfigTest {
+class BeanConfigTest extends PruebaConPostgres {
 
     private static final Path ARCHIVO_ENTREGADO = Path.of("../05_urgencia/tiempos_objetivo.json");
 
@@ -61,7 +65,9 @@ class BeanConfigTest {
     private static ApplicationContextRunner conPropiedades(String... propiedades) {
         return new ApplicationContextRunner()
                 .withInitializer(new ConfigDataApplicationContextInitializer())
-                .withUserConfiguration(BeanConfig.class, InMemoryUrgenciaRepository.class)
+                .withUserConfiguration(BeanConfig.class)
+                .withBean(UrgenciaRepositoryPort.class, InMemoryUrgenciaRepository::new)
+                .withBean(PlatformTransactionManager.class, () -> mock(PlatformTransactionManager.class))
                 .withPropertyValues(propiedades);
     }
 }

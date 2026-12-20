@@ -13,4 +13,12 @@ public record Alerta(TipoAlerta tipo, Instant hora, String detalle, List<String>
     public static Alerta saturacion(Instant hora, List<String> pacienteIds) {
         return new Alerta(TipoAlerta.SATURACION, hora, pacienteIds.size() + " personas en espera en C3", pacienteIds);
     }
+
+    /** Se compara con la categoría original (D8). La hora es la de la revisión que lo detectó (D40). */
+    public static Alerta tiempoExcedido(Instant hora, PersonaEnCola enCola, long objetivoMin) {
+        Persona persona = enCola.persona();
+        String detalle = "%s espera %d min > objetivo %d min de %s"
+                .formatted(persona.pacienteId(), enCola.esperaMin(), objetivoMin, persona.categoria());
+        return new Alerta(TipoAlerta.TIEMPO_EXCEDIDO, hora, detalle, List.of(persona.pacienteId()));
+    }
 }

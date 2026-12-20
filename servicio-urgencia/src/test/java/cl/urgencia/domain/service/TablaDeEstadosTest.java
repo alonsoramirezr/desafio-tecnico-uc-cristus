@@ -2,13 +2,14 @@ package cl.urgencia.domain.service;
 
 import static cl.urgencia.domain.ReglasDePrueba.SATURACION;
 import static cl.urgencia.domain.ReglasDePrueba.TIEMPOS;
+import static cl.urgencia.domain.ReglasDePrueba.relojDeEventos;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cl.urgencia.domain.model.Estado;
 import cl.urgencia.domain.model.EventoRecibido;
 import cl.urgencia.domain.model.Persona;
 import cl.urgencia.domain.model.Registro;
-import cl.urgencia.infrastructure.persistence.InMemoryUrgenciaRepository;
+import cl.urgencia.infrastructure.persistence.repositories.InMemoryUrgenciaRepository;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -26,7 +27,8 @@ class TablaDeEstadosTest {
     private static final List<String> RECORRIDO = List.of("llegada", "triage", "inicio_atencion", "alta");
 
     private final InMemoryUrgenciaRepository repository = new InMemoryUrgenciaRepository();
-    private final EventoServiceImpl service = new EventoServiceImpl(repository, TIEMPOS, SATURACION);
+    private final EventoServiceImpl service =
+            new EventoServiceImpl(repository, TIEMPOS, SATURACION, relojDeEventos(repository));
     private int eventos;
 
     @ParameterizedTest

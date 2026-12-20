@@ -6,7 +6,7 @@ import java.time.Instant;
  * Una persona en la urgencia. No cambia: cada transición crea una nueva (tabla de estados, FR4).
  *
  * <p>La categoría, la hora y el orden del triage son {@code null} hasta que lo recibe. {@code ultimaHora} es la de su
- * último evento aceptado.
+ * último evento aceptado. {@code box} es el de su atención, o {@code null} si no ha comenzado.
  */
 public record Persona(
         String pacienteId,
@@ -15,7 +15,20 @@ public record Persona(
         Categoria categoria,
         Instant horaTriage,
         Long ordenTriage,
-        Instant ultimaHora) {
+        Instant ultimaHora,
+        String box) {
+
+    /** Una persona que todavía no inicia su atención. */
+    public Persona(
+            String pacienteId,
+            Estado estado,
+            Instant horaLlegada,
+            Categoria categoria,
+            Instant horaTriage,
+            Long ordenTriage,
+            Instant ultimaHora) {
+        this(pacienteId, estado, horaLlegada, categoria, horaTriage, ordenTriage, ultimaHora, null);
+    }
 
     public static Persona registrarLlegada(Evento.Llegada llegada) {
         Instant hora = llegada.fechaHora();
@@ -34,7 +47,7 @@ public record Persona(
 
     public Result<Persona> iniciarAtencion(Evento.InicioAtencion inicio) {
         return switch (estado) {
-            case EN_ESPERA -> pasarA(Estado.EN_ATENCION, inicio.fechaHora());
+            case EN_ESPERA -> conBox(inicio.box()).pasarA(Estado.EN_ATENCION, inicio.fechaHora());
             case LLEGO -> inicioSinTriage(pacienteId);
             case EN_ATENCION, EGRESADA -> Result.fail(pacienteId + " ya inició su atención", "INICIO_REPETIDO");
         };
@@ -57,11 +70,15 @@ public record Persona(
         return Result.fail(pacienteId + " no está en atención", "EGRESO_SIN_ATENCION");
     }
 
+    private Persona conBox(String nuevoBox) {
+        return new Persona(pacienteId, estado, horaLlegada, categoria, horaTriage, ordenTriage, ultimaHora, nuevoBox);
+    }
+
     private Result<Persona> pasarA(Estado nuevoEstado, Instant fechaHora) {
         if (fechaHora.isBefore(ultimaHora)) {
             return Result.fail("la hora es anterior al último evento de " + pacienteId, "HORA_ANTERIOR");
         }
         return Result.ok(
-                new Persona(pacienteId, nuevoEstado, horaLlegada, categoria, horaTriage, ordenTriage, fechaHora));
+                new Persona(pacienteId, nuevoEstado, horaLlegada, categoria, horaTriage, ordenTriage, fechaHora, box));
     }
 }

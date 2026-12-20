@@ -33,9 +33,9 @@ class FechaHoraParserTest {
     }
 
     @Test
-    void rechazaUnaHoraQueNoExistio() {
-        // El 6 de septiembre de 2026 el reloj saltó de las 00:00 a la 01:00 (D30).
-        assertThat(errorCode("2026-09-06T00:30")).isEqualTo("FECHA_HORA_INEXISTENTE");
+    void correALaHoraSiguienteUnaHoraQueNoExistio() {
+        // El 6 de septiembre de 2026 el reloj saltó de las 00:00 a la 01:00: las 00:30 pasan a ser la 01:30 (D30).
+        assertThat(parser.parse("2026-09-06T00:30")).isEqualTo(Result.ok(Instant.parse("2026-09-06T04:30:00Z")));
     }
 
     @ParameterizedTest

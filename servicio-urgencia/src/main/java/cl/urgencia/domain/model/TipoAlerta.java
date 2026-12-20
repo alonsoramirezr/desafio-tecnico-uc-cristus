@@ -3,7 +3,8 @@ package cl.urgencia.domain.model;
 import java.util.Arrays;
 
 public enum TipoAlerta {
-    SATURACION;
+    SATURACION,
+    TIEMPO_EXCEDIDO;
 
     /** Reconoce el tipo solo si se escribe tal como se llama, igual que los tipos de evento. */
     public static Result<TipoAlerta> desde(String tipo) {

@@ -82,15 +82,15 @@ Al terminar: cargar las 12 horas con un comando y comparar con lo esperado.
 
 Reemplaza la memoria por PostgreSQL. Las pruebas del hito 1 deben seguir pasando sin cambiar las reglas.
 
-- [ ] **T11.** Crear las tablas con Flyway y las pruebas con PostgreSQL en contenedor. — C1, C2, C3, F1
+- [x] **T11.** Crear las tablas con Flyway y las pruebas con PostgreSQL en contenedor. — C1, C2, C3, F1
   - *Verificación:* las tablas se crean desde cero y la base rechaza un `event_id` repetido.
-- [ ] **T12.** Procesar un evento en una sola transacción, con su historial. — FR3, FR26, C4, CA3
+- [x] **T12.** Procesar un evento en una sola transacción, con su historial. — FR3, FR26, C4, CA3
   - *Verificación:* el mismo evento dos veces, seguido y en simultáneo, deja igual estado; un error a mitad no guarda nada.
-- [ ] **T13.** Registrar advertencias por boxes en conflicto. — FR6
-  - *Verificación:* box ocupado y box distinto del asignado se aceptan con advertencia.
-- [ ] **T14.** Guardar alertas de tiempo excedido y saturación, y el registro de escalamientos. — FR12, FR21, FR22, FR26
+- [x] **T13.** Registrar advertencias por boxes en conflicto. — FR6
+  - *Verificación:* box ocupado se acepta con advertencia. El box distinto del asignado pasa a T28 (D41).
+- [x] **T14.** Guardar alertas de tiempo excedido y saturación, y el registro de escalamientos. — FR12, FR21, FR22, FR26
   - *Verificación:* una alerta por persona y las 11 de saturación, ahora desde la base.
-- [ ] **T15.** Agregar los dos relojes y la revisión cada 30 segundos. — FR29, E1, E2
+- [x] **T15.** Agregar los dos relojes y la revisión cada 30 segundos. — FR29, E1, E2
   - *Antes de programar:* decidir qué hacer con eventos muy en el futuro y revisar el rechazo de horas que no existieron (D30).
   - *Verificación:* sin eventos nuevos, al avanzar el reloj aparecen la alerta y el escalamiento.
 
@@ -122,7 +122,7 @@ Reemplaza la memoria por PostgreSQL. Las pruebas del hito 1 deben seguir pasando
   - *Verificación:* CA6 con una sola alerta por persona; la cola y los eventos responden mientras camas demora. Filtrar el log por una persona muestra todos sus intentos.
 - [ ] **T27.** Recuperación de personas pendientes. — FR15, FR18, G2
   - *Verificación:* pausas de 5 a 60 segundos, orden de la cola y vuelta a 5 segundos cuando camas responde.
-- [ ] **T28.** Liberar boxes al egresar o si la atención comenzó en otro. — FR16, FR20, FR30
+- [ ] **T28.** Liberar boxes al egresar o si la atención comenzó en otro, y advertir el box distinto del asignado. — FR6, FR16, FR20, FR30, D41
   - *Verificación:* respuesta perdida con el mismo box y con otro; liberación con camas caído.
 - [ ] **T29.** Caída de dos horas y reinicio a mitad de una solicitud. — FR18, D13, CA9
   - *Verificación:* CA9 con reloj simulado, sin personas perdidas ni boxes duplicados.

@@ -65,9 +65,9 @@ simulador-camas/  Programa independiente; solo se comunica por HTTP
 | `evento` | Número correlativo, `event_id`, contenido original, resultado y motivo | `event_id` único: un evento no se aplica dos veces (FR3). El correlativo da el orden de registro (D16) y permite guardar rechazos sin `event_id` |
 | `persona` | Estado, categoría original, horas de cada etapa, box de atención | Una fila por persona |
 | `solicitud_box` | Clave, situación, box, motivo y cantidad de intentos, fallas y demoras | Una solicitud por persona, y un box asignado a una sola persona (FR16) |
-| `alerta` | Tipo, persona, hora y detalle | Una de tiempo excedido por persona (FR12) |
-| `registro` | Historial de cambios, al que solo se agrega | FR26 |
-| `control` | Última hora procesada, última alerta de saturación, y pausa y próximo intento de camas | Fila única que ordena el procesamiento (FR21, FR22) y una pausa común a todas las personas pendientes (D-4) |
+| `alerta` | Tipo, personas, hora y detalle | Una de tiempo excedido por persona (FR12). La última de saturación se obtiene de esta tabla |
+| `historial` | Historial de cambios de cada persona, al que solo se agrega | FR26. Un solo escalamiento por persona (FR10) |
+| `control` | Última hora procesada, y pausa y próximo intento de camas (hito 5) | Fila única que ordena el procesamiento (FR21, FR22) y una pausa común a todas las personas pendientes (D-4) |
 
 La **categoría efectiva no se guarda**: se calcula a partir de la original, la hora de triage y el instante de evaluación. Así es imposible escalar dos veces (FR10). Lo que se guarda es el registro de cuándo se detectó y por qué.
 

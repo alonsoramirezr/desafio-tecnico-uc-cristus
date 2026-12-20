@@ -2,6 +2,7 @@ package cl.urgencia.domain.service;
 
 import static cl.urgencia.domain.ReglasDePrueba.SATURACION;
 import static cl.urgencia.domain.ReglasDePrueba.TIEMPOS;
+import static cl.urgencia.domain.ReglasDePrueba.relojDeEventos;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.AdditionalAnswers.delegatesTo;
 import static org.mockito.ArgumentMatchers.any;
@@ -13,7 +14,7 @@ import cl.urgencia.domain.model.EventoRecibido;
 import cl.urgencia.domain.model.PersonaEnCola;
 import cl.urgencia.domain.model.Result;
 import cl.urgencia.domain.ports.out.UrgenciaRepositoryPort;
-import cl.urgencia.infrastructure.persistence.InMemoryUrgenciaRepository;
+import cl.urgencia.infrastructure.persistence.repositories.InMemoryUrgenciaRepository;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,8 +23,9 @@ import org.junit.jupiter.api.Test;
 class ColaServiceImplTest {
 
     private final InMemoryUrgenciaRepository repository = new InMemoryUrgenciaRepository();
-    private final EventoServiceImpl eventoService = new EventoServiceImpl(repository, TIEMPOS, SATURACION);
-    private final ColaServiceImpl service = new ColaServiceImpl(repository, TIEMPOS);
+    private final EventoServiceImpl eventoService =
+            new EventoServiceImpl(repository, TIEMPOS, SATURACION, relojDeEventos(repository));
+    private final ColaServiceImpl service = new ColaServiceImpl(repository, TIEMPOS, relojDeEventos(repository));
 
     @Test
     void sinEventosNiInstanteLaColaEstaVacia() {
@@ -92,7 +94,8 @@ class ColaServiceImplTest {
                 .when(conTriageAlLeer)
                 .findEnEspera();
 
-        Result<Cola> result = new ColaServiceImpl(conTriageAlLeer, TIEMPOS).consultar(null);
+        Result<Cola> result =
+                new ColaServiceImpl(conTriageAlLeer, TIEMPOS, relojDeEventos(conTriageAlLeer)).consultar(null);
 
         assertThat(((Result.Success<Cola>) result).value().personas())
                 .extracting(PersonaEnCola::esperaMin)
@@ -112,7 +115,7 @@ class ColaServiceImplTest {
                 .when(conConsultaAlGuardar)
                 .save(any());
 
-        new EventoServiceImpl(conConsultaAlGuardar, TIEMPOS, SATURACION)
+        new EventoServiceImpl(conConsultaAlGuardar, TIEMPOS, SATURACION, relojDeEventos(conConsultaAlGuardar))
                 .registrar(new EventoRecibido("EV-2", "PAC-1", "triage", hora("09:10"), 3, null));
 
         assertThat(consultadas).hasSize(1);
