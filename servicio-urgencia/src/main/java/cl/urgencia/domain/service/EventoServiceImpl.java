@@ -1,6 +1,7 @@
 package cl.urgencia.domain.service;
 
 import cl.urgencia.domain.model.Alerta;
+import cl.urgencia.domain.model.Aviso;
 import cl.urgencia.domain.model.Cola;
 import cl.urgencia.domain.model.EntradaHistorial;
 import cl.urgencia.domain.model.Estado;
@@ -159,8 +160,11 @@ public class EventoServiceImpl implements EventoUseCase {
         List<Alerta> alertas = new ArrayList<>(revisorDeAtrasos.revisar(cola));
         Optional<Alerta> ultimaAlerta = urgenciaRepositoryPort.findUltimaAlerta(TipoAlerta.SATURACION);
         Optional<Alerta> saturacion = reglaSaturacion.evaluar(cola, ultimaAlerta);
-        saturacion.ifPresent(urgenciaRepositoryPort::saveAlerta);
-        saturacion.ifPresent(alertas::add);
+        saturacion.ifPresent(alerta -> {
+            urgenciaRepositoryPort.saveAlerta(alerta);
+            urgenciaRepositoryPort.saveAviso(Aviso.de(alerta));
+            alertas.add(alerta);
+        });
         return alertas;
     }
 

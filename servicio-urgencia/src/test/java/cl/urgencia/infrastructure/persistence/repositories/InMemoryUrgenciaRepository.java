@@ -1,6 +1,8 @@
 package cl.urgencia.infrastructure.persistence.repositories;
 
 import cl.urgencia.domain.model.Alerta;
+import cl.urgencia.domain.model.Aviso;
+import cl.urgencia.domain.model.AvisoEmitido;
 import cl.urgencia.domain.model.EntradaHistorial;
 import cl.urgencia.domain.model.Estado;
 import cl.urgencia.domain.model.EventoRegistrado;
@@ -26,6 +28,8 @@ public class InMemoryUrgenciaRepository implements UrgenciaRepositoryPort {
     private final Queue<EventoRegistrado> eventos = new ConcurrentLinkedQueue<>();
     private final Queue<Alerta> alertas = new ConcurrentLinkedQueue<>();
     private final Queue<EntradaHistorial> historial = new ConcurrentLinkedQueue<>();
+    private final Queue<AvisoEmitido> avisos = new ConcurrentLinkedQueue<>();
+    private final AtomicLong ultimoAviso = new AtomicLong();
     private final AtomicLong ultimoOrdenTriage = new AtomicLong();
     private volatile Instant ultimaHora;
 
@@ -47,6 +51,21 @@ public class InMemoryUrgenciaRepository implements UrgenciaRepositoryPort {
                 .filter(alerta -> alerta.tipo() == tipo && tipo == TipoAlerta.TIEMPO_EXCEDIDO)
                 .map(alerta -> alerta.pacienteIds().getFirst())
                 .collect(Collectors.toSet());
+    }
+
+    @Override
+    public void saveAviso(Aviso aviso) {
+        avisos.add(new AvisoEmitido(ultimoAviso.incrementAndGet(), aviso));
+    }
+
+    @Override
+    public List<AvisoEmitido> findAvisosDespuesDe(long id) {
+        return avisos.stream().filter(emitido -> emitido.id() > id).toList();
+    }
+
+    @Override
+    public long findUltimoAvisoId() {
+        return ultimoAviso.get();
     }
 
     @Override

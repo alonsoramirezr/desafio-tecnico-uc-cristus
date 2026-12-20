@@ -181,6 +181,10 @@ CA1 a CA6 vienen del enunciado, CA7 y CA8 de los ejemplos entregados y CA9 de la
 | D39 | Por defecto, las esperas se miden con el reloj de los eventos; en operación se configura la hora real | Los datos son del 16-12-2026: con la hora real, todas las personas figurarían con días de espera |
 | D40 | La alerta de tiempo excedido lleva la hora en que se detectó | Es cuando el jefe de turno pudo enterarse, y la lista de alertas queda en orden |
 | D41 | En el hito 2 se advierte el box ocupado por otra persona en atención; el box distinto del asignado se advierte con las solicitudes de box (T28) | El box asignado no existe hasta el hito 5 |
+| D42 | Los avisos en vivo salen de una tabla propia de avisos, escrita en la misma transacción que la alerta. Cada aviso tiene un número correlativo que la conexión usa para retomar | En el hito 5 también se avisa el resultado de cada solicitud de box, que no es una alerta |
+| D43 | Pedir el registro de una persona sin ninguna entrada responde 404 `PERSONA_NO_ENCONTRADA` | Distingue un código mal escrito de una persona sin cambios |
+| D44 | Quien se conecta por primera vez recibe solo los avisos nuevos; al reconectar con `Last-Event-ID` recibe los que se perdió | Las alertas anteriores ya están en la lista, y así una conexión nueva no recibe decenas de avisos viejos |
+| D45 | La conexión en vivo envía un latido cada 15 segundos, configurable | Detecta conexiones muertas y evita que un intermediario corte una conexión sin avisos |
 
 ## 10. Preguntas abiertas
 

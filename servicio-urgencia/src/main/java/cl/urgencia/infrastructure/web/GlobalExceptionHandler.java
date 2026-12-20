@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.exc.InputCoercionException;
 import tools.jackson.databind.exc.MismatchedInputException;
@@ -41,6 +42,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(PeticionDemasiadoGrandeException.class)
     public ResponseEntity<ErrorResponse> handleDemasiadoGrande(PeticionDemasiadoGrandeException e) {
         return error(HttpStatus.CONTENT_TOO_LARGE, e.getMessage(), "PETICION_DEMASIADO_GRANDE");
+    }
+
+    /** El cliente cerró la conexión, por ejemplo la de avisos en vivo: es normal y no hay a quién responder. */
+    @ExceptionHandler(AsyncRequestNotUsableException.class)
+    public void handleClienteDesconectado() {
+        log.debug("resultado=CLIENTE_DESCONECTADO");
     }
 
     @ExceptionHandler(Exception.class)

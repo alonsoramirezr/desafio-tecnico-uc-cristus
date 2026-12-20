@@ -1,6 +1,8 @@
 package cl.urgencia.infrastructure.persistence.repositories;
 
 import cl.urgencia.domain.model.Alerta;
+import cl.urgencia.domain.model.Aviso;
+import cl.urgencia.domain.model.AvisoEmitido;
 import cl.urgencia.domain.model.EntradaHistorial;
 import cl.urgencia.domain.model.Estado;
 import cl.urgencia.domain.model.EventoRegistrado;
@@ -9,6 +11,7 @@ import cl.urgencia.domain.model.TipoAlerta;
 import cl.urgencia.domain.model.TipoEntrada;
 import cl.urgencia.domain.ports.out.UrgenciaRepositoryPort;
 import cl.urgencia.infrastructure.persistence.entities.AlertaEntity;
+import cl.urgencia.infrastructure.persistence.entities.AvisoEntity;
 import cl.urgencia.infrastructure.persistence.entities.ControlEntity;
 import cl.urgencia.infrastructure.persistence.entities.EventoEntity;
 import cl.urgencia.infrastructure.persistence.entities.HistorialEntity;
@@ -27,6 +30,7 @@ public class PostgresUrgenciaRepository implements UrgenciaRepositoryPort {
     private final EventoJpaRepository eventos;
     private final PersonaJpaRepository personas;
     private final AlertaJpaRepository alertas;
+    private final AvisoJpaRepository avisos;
     private final HistorialJpaRepository historial;
     private final ControlJpaRepository control;
 
@@ -34,11 +38,13 @@ public class PostgresUrgenciaRepository implements UrgenciaRepositoryPort {
             EventoJpaRepository eventos,
             PersonaJpaRepository personas,
             AlertaJpaRepository alertas,
+            AvisoJpaRepository avisos,
             HistorialJpaRepository historial,
             ControlJpaRepository control) {
         this.eventos = eventos;
         this.personas = personas;
         this.alertas = alertas;
+        this.avisos = avisos;
         this.historial = historial;
         this.control = control;
     }
@@ -119,6 +125,23 @@ public class PostgresUrgenciaRepository implements UrgenciaRepositoryPort {
     @Override
     public Set<String> findPacientesConAlerta(TipoAlerta tipo) {
         return Set.copyOf(alertas.findPacienteIdByTipo(tipo));
+    }
+
+    @Override
+    public void saveAviso(Aviso aviso) {
+        avisos.save(AvisoEntity.from(aviso));
+    }
+
+    @Override
+    public List<AvisoEmitido> findAvisosDespuesDe(long id) {
+        return avisos.findByIdGreaterThanOrderById(id).stream()
+                .map(AvisoEntity::toDomain)
+                .toList();
+    }
+
+    @Override
+    public long findUltimoAvisoId() {
+        return avisos.findUltimoId();
     }
 
     @Override
