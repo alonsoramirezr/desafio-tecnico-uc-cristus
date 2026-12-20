@@ -55,7 +55,7 @@ Al terminar: completar una atención, ignorar repetidos y consultar por qué se 
 
 Al terminar: ver en la cola a las personas escaladas y por qué.
 
-- [ ] **T6.** 🧭 Calcular la categoría efectiva y el motivo del escalamiento. — FR10, FR11, CA2
+- [x] **T6.** 🧭 Calcular la categoría efectiva y el motivo del escalamiento. — FR10, FR11, CA2
   - *Verificación:* doble exacto, un minuto más, C1 y C2 sin escalar, y una sola subida aunque siga esperando.
 - [ ] **T7b.** 🧭 Ordenar la cola por categoría efectiva y mostrar el escalamiento. — FR8, FR9, D16, CA1
   - *Verificación:* CA1 y CA2 por HTTP, y el caso C2 contra C3 escalada.
