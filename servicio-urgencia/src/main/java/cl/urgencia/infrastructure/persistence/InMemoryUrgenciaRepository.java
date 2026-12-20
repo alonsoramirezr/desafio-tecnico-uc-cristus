@@ -1,8 +1,10 @@
 package cl.urgencia.infrastructure.persistence;
 
+import cl.urgencia.domain.model.Alerta;
 import cl.urgencia.domain.model.Estado;
 import cl.urgencia.domain.model.EventoRegistrado;
 import cl.urgencia.domain.model.Persona;
+import cl.urgencia.domain.model.TipoAlerta;
 import cl.urgencia.domain.ports.out.UrgenciaRepositoryPort;
 import java.time.Instant;
 import java.util.List;
@@ -20,6 +22,7 @@ public class InMemoryUrgenciaRepository implements UrgenciaRepositoryPort {
 
     private final Map<String, Persona> personas = new ConcurrentHashMap<>();
     private final Queue<EventoRegistrado> eventos = new ConcurrentLinkedQueue<>();
+    private final Queue<Alerta> alertas = new ConcurrentLinkedQueue<>();
     private final AtomicLong ultimoOrdenTriage = new AtomicLong();
     private volatile Instant ultimaHora;
 
@@ -65,6 +68,21 @@ public class InMemoryUrgenciaRepository implements UrgenciaRepositoryPort {
     @Override
     public void saveUltimaHora(Instant ultimaHora) {
         this.ultimaHora = ultimaHora;
+    }
+
+    @Override
+    public void saveAlerta(Alerta alerta) {
+        alertas.add(alerta);
+    }
+
+    @Override
+    public List<Alerta> findAlertas() {
+        return List.copyOf(alertas);
+    }
+
+    @Override
+    public Optional<Alerta> findUltimaAlerta(TipoAlerta tipo) {
+        return alertas.stream().filter(alerta -> alerta.tipo() == tipo).reduce((anterior, ultima) -> ultima);
     }
 
     @Override

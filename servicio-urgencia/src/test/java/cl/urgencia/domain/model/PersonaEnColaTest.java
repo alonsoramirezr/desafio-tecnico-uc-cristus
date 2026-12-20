@@ -45,6 +45,26 @@ class PersonaEnColaTest {
         assertThat(personaEnCola.excedioObjetivo()).isFalse();
     }
 
+    @Test
+    void quienEscalaTieneOtraCategoriaEfectivaYConservaLaOriginal() {
+        PersonaEnCola personaEnCola =
+                PersonaEnCola.en(TRIAGE.plus(Duration.ofMinutes(245)), persona(Categoria.C4), TIEMPOS);
+
+        assertThat(personaEnCola.categoriaEfectiva()).isEqualTo(Categoria.C3);
+        assertThat(personaEnCola.persona().categoria()).isEqualTo(Categoria.C4);
+        assertThat(personaEnCola.escalamiento()).contains(new Escalamiento(Categoria.C4, Categoria.C3, 245, 120));
+    }
+
+    @Test
+    void quienNoEscalaConservaSuCategoria() {
+        // 240 minutos y 59 segundos: el minuto incompleto no cuenta (D29).
+        PersonaEnCola personaEnCola =
+                PersonaEnCola.en(TRIAGE.plusSeconds(240 * 60 + 59), persona(Categoria.C4), TIEMPOS);
+
+        assertThat(personaEnCola.categoriaEfectiva()).isEqualTo(Categoria.C4);
+        assertThat(personaEnCola.escalamiento()).isEmpty();
+    }
+
     private static Persona persona(Categoria categoria) {
         return new Persona("PAC-1", Estado.EN_ESPERA, TRIAGE.minusSeconds(720), categoria, TRIAGE, 1L, TRIAGE);
     }

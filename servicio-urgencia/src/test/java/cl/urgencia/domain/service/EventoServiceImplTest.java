@@ -1,13 +1,17 @@
 package cl.urgencia.domain.service;
 
+import static cl.urgencia.domain.ReglasDePrueba.SATURACION;
+import static cl.urgencia.domain.ReglasDePrueba.TIEMPOS;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cl.urgencia.domain.model.Alerta;
 import cl.urgencia.domain.model.Categoria;
 import cl.urgencia.domain.model.Estado;
 import cl.urgencia.domain.model.EventoRecibido;
 import cl.urgencia.domain.model.EventoRegistrado;
 import cl.urgencia.domain.model.Persona;
 import cl.urgencia.domain.model.Registro;
+import cl.urgencia.domain.model.TipoAlerta;
 import cl.urgencia.infrastructure.persistence.InMemoryUrgenciaRepository;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -23,7 +27,7 @@ class EventoServiceImplTest {
     private static final Instant HORA = Instant.parse("2026-12-16T09:00:00Z");
 
     private final InMemoryUrgenciaRepository repository = new InMemoryUrgenciaRepository();
-    private final EventoServiceImpl service = new EventoServiceImpl(repository);
+    private final EventoServiceImpl service = new EventoServiceImpl(repository, TIEMPOS, SATURACION);
     private int eventos;
 
     @Test
@@ -124,7 +128,7 @@ class EventoServiceImplTest {
         Registro repetido = service.registrar(triage);
 
         assertThat(original.duplicado()).isFalse();
-        assertThat(repetido).isEqualTo(new Registro(original.registrado(), true));
+        assertThat(repetido).isEqualTo(new Registro(original.registrado(), true, List.of()));
         assertThat(codigo(repetido)).isEqualTo("TRIAGE_SIN_LLEGADA");
         assertThat(repository.findEnEspera()).isEmpty();
     }
@@ -140,7 +144,7 @@ class EventoServiceImplTest {
         assertThat(reutilizado.duplicado()).isFalse();
         assertThat(codigo(reutilizado)).isEqualTo("EVENT_ID_REUTILIZADO");
         assertThat(repository.findPersona("PAC-300")).isEmpty();
-        assertThat(service.registrar(otro)).isEqualTo(new Registro(reutilizado.registrado(), true));
+        assertThat(service.registrar(otro)).isEqualTo(new Registro(reutilizado.registrado(), true, List.of()));
     }
 
     @Test
@@ -186,6 +190,71 @@ class EventoServiceImplTest {
         }
 
         assertThat(nuevas).isEqualTo(20);
+    }
+
+    @Test
+    void laQuintaPersonaEnC3EmiteUnaAlerta() {
+        assertThat(dejar4EnEspera().alertas()).isEmpty();
+
+        llegada("PAC-5");
+        List<Alerta> alertas = triage("PAC-5", 3).alertas();
+
+        assertThat(alertas)
+                .containsExactly(
+                        Alerta.saturacion(HORA.plusSeconds(600), List.of("PAC-1", "PAC-2", "PAC-3", "PAC-4", "PAC-5")));
+        assertThat(repository.findAlertas()).isEqualTo(alertas);
+    }
+
+    @Test
+    void conLaSalaSaturadaNoRepiteLaAlertaHastaLos60Minutos() {
+        dejar4EnEspera();
+        llegada("PAC-5");
+        triage("PAC-5", 3); // 09:10
+
+        assertThat(llegadaA("PAC-6", HORA.plusSeconds(69 * 60)).alertas()).isEmpty();
+        assertThat(llegadaA("PAC-7", HORA.plusSeconds(70 * 60)).alertas()).hasSize(1);
+        assertThat(repository.findUltimaAlerta(TipoAlerta.SATURACION))
+                .map(Alerta::hora)
+                .contains(HORA.plusSeconds(70 * 60));
+    }
+
+    @Test
+    void unEventoAtrasadoNoRetrocedeLaHoraDeLaAlerta() {
+        dejar4EnEspera();
+        llegada("PAC-5");
+        llegadaA("PAC-6", HORA.plusSeconds(30 * 60));
+
+        assertThat(triage("PAC-5", 3).alertas()) // triage de las 09:10, cuando ya son las 09:30
+                .extracting(Alerta::hora)
+                .containsExactly(HORA.plusSeconds(30 * 60));
+    }
+
+    @Test
+    void unRechazoOUnRepetidoNoEvaluanLaSaturacion() {
+        dejar4EnEspera();
+        llegada("PAC-5");
+        EventoRecibido quinto = new EventoRecibido("EV-5", "PAC-5", "triage", HORA.plusSeconds(600), 3, null);
+        assertThat(service.registrar(quinto).alertas()).hasSize(1);
+        // Termina la pausa sin evaluar: si el rechazo o el repetido evaluaran, emitirían otra.
+        repository.saveUltimaHora(HORA.plusSeconds(90 * 60));
+
+        assertThat(service.registrar(quinto).alertas()).isEmpty();
+        assertThat(triage("PAC-5", 3).alertas()).isEmpty();
+        assertThat(repository.findAlertas()).hasSize(1);
+    }
+
+    /** Todas en C3. Devuelve el registro del último triage. */
+    private Registro dejar4EnEspera() {
+        Registro ultimo = null;
+        for (int i = 1; i <= 4; i++) {
+            llegada("PAC-" + i);
+            ultimo = triage("PAC-" + i, 3);
+        }
+        return ultimo;
+    }
+
+    private Registro llegadaA(String pacienteId, Instant hora) {
+        return service.registrar(new EventoRecibido(nuevoEventId(), pacienteId, "llegada", hora, null, null));
     }
 
     private Registro llegada(String pacienteId) {

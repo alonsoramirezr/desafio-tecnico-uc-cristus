@@ -90,7 +90,7 @@ Mientras está **en espera**, la persona tiene además una situación de box: *s
 ### Saturación (R7)
 
 - **FR21.** Emitir una alerta si hay 5 o más personas en espera con categoría efectiva C3. Se evalúa después de cada evento aceptado, con la hora más reciente ya procesada: un evento atrasado no hace retroceder el reloj. *(Decisiones D1 y D6)*
-- **FR22.** Deben pasar al menos 60 minutos entre dos alertas de saturación.
+- **FR22.** Deben pasar al menos 60 minutos entre dos alertas de saturación. Las 5 personas y los 60 minutos son configurables. *(Decisión D34)*
 
 ### Entrega de alertas
 
@@ -116,7 +116,7 @@ Mientras está **en espera**, la persona tiene además una situación de box: *s
 ## 7. Restricciones
 
 - Los datos son 100 % ficticios. La fecha de referencia es el 16-12-2026.
-- Las horas sin zona se interpretan como hora de Chile continental, configurable, y se aceptan horas con zona. Si el cambio de hora hace que una hora ocurra dos veces, se usa la primera; si hace que no exista, el evento se rechaza. *(Decisiones D24 y D30)*
+- Las horas sin zona se interpretan como hora de Chile continental, configurable, y se aceptan horas con zona. Si el cambio de hora hace que una hora ocurra dos veces, se usa la primera; si hace que no exista, se corre a la hora válida siguiente. *(Decisiones D24 y D30)*
 - Las pruebas deben dar el mismo resultado en cada ejecución.
 - El estado y las solicitudes pendientes deben sobrevivir a un reinicio del servicio. *(Decisión D13)*
 
@@ -169,10 +169,15 @@ CA1 a CA6 vienen del enunciado, CA7 y CA8 de los ejemplos entregados y CA9 de la
 | D27 | El log permite seguir un caso de principio a fin por sus identificadores | El historial explica qué pasó con una persona; el log, cómo está funcionando el sistema |
 | D28 | No se puede consultar la cola en un instante anterior al último evento aceptado | Se guarda el estado actual. Con los datos hasta las 12:00, la cola de las 09:00 mostraría 25 personas en vez de 15 |
 | D29 | La espera usa minutos completos, y el orden usa la hora exacta | Evita motivos contradictorios, como «espera 120 min > 2 x 60 min» |
-| D30 | Se rechaza una hora que no existió por el cambio de hora | Correrla cambiaría el dato sin que nadie lo note. Se revisa al agregar los relojes (T15) |
+| D30 | Una hora que no existió por el cambio de hora se corre a la hora válida siguiente | Revisada al agregar los relojes (T15): se prefiere no perder el evento. Reemplaza el rechazo aprobado antes |
 | D31 | Se ignoran los campos que el evento no necesita, y la categoría debe ser un número entero | El otro sistema puede agregar campos sin romper nada, y los datos entregados traen la categoría como número |
 | D32 | La cola muestra la hora de llegada y la de triage | La de triage permite comprobar la espera, y la de llegada explica los empates. Solo con la de llegada, la espera parecería mal calculada |
 | D33 | Un `event_id` ya recibido, pero con datos distintos, se rechaza con un motivo propio | Informarlo como duplicado ocultaría que un evento se perdió. No ocurre en los datos |
+| D34 | Las 5 personas y los 60 minutos de la saturación se pueden configurar | Dependen del tamaño de cada urgencia, igual que los tiempos objetivo |
+| D35 | La alerta de saturación indica los códigos de las personas en C3 | La cola cambia, y así queda constancia de quiénes esperaban en ese momento |
+| D36 | El comando de carga es una tarea de Gradle: `./gradlew cargarEventos` | No exige construir otro programa, y llama a la API igual que lo haría el sistema de triage |
+| D37 | `--hasta` se escribe como fecha y hora, igual que `GET /cola?en=` | Una sola forma de escribir instantes en todo el sistema |
+| D38 | Se rechaza un evento con hora muy en el futuro (`FECHA_HORA_FUTURA`): más de 5 minutos después de la hora real en operación, o más de 24 horas después del último evento aceptado en la demo. Ambos márgenes son configurables | Adelantaría la hora de la cola y todos figurarían atrasados. Los datos entregados no lo activan |
 
 ## 10. Preguntas abiertas
 
@@ -180,4 +185,4 @@ Si aparece una durante el plan o la construcción, se registra aquí y se decide
 
 | Pregunta | Se decide en |
 |---|---|
-| ¿Qué pasa con un evento cuya hora está muy en el futuro, como el año 2062? Adelantaría la hora de la cola y todos figurarían atrasados | T15, al agregar los relojes |
+| Ninguna por ahora | — |

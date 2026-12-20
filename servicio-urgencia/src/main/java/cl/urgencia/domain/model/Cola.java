@@ -11,19 +11,21 @@ import java.util.List;
  */
 public record Cola(Instant instante, List<PersonaEnCola> personas) {
 
-    private static final Comparator<Persona> ORDEN_DE_ATENCION = Comparator.comparing(Persona::categoria)
-            .thenComparing(Persona::horaTriage) // el triage más temprano es la mayor espera
+    /** Entre personas con la misma categoría efectiva. */
+    private static final Comparator<Persona> MAYOR_ESPERA = Comparator.comparing(Persona::horaTriage)
+            .thenComparing(Persona::categoria) // la más grave según el triage (D16)
             .thenComparing(Persona::horaLlegada)
             .thenComparing(Persona::ordenTriage); // nunca empata
 
+    private static final Comparator<PersonaEnCola> ORDEN_DE_ATENCION =
+            Comparator.comparing(PersonaEnCola::categoriaEfectiva).thenComparing(PersonaEnCola::persona, MAYOR_ESPERA);
+
     public static Cola en(Instant instante, List<Persona> enEspera, TiemposObjetivo tiemposObjetivo) {
-        List<PersonaEnCola> personas = ordenar(enEspera).stream()
+        // Primero se calcula la espera y después se ordena: la categoría efectiva depende de ella.
+        List<PersonaEnCola> personas = enEspera.stream()
                 .map(persona -> PersonaEnCola.en(instante, persona, tiemposObjetivo))
+                .sorted(ORDEN_DE_ATENCION)
                 .toList();
         return new Cola(instante, personas);
-    }
-
-    static List<Persona> ordenar(List<Persona> enEspera) {
-        return enEspera.stream().sorted(ORDEN_DE_ATENCION).toList();
     }
 }

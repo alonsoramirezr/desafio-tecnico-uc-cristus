@@ -1,5 +1,6 @@
 package cl.urgencia.infrastructure.web;
 
+import cl.urgencia.domain.model.Alerta;
 import cl.urgencia.domain.model.EventoRecibido;
 import cl.urgencia.domain.model.Registro;
 import cl.urgencia.domain.model.Result;
@@ -110,6 +111,14 @@ public class EventoController {
                     evento.eventId(),
                     evento.pacienteId(),
                     codigo);
+        }
+        for (Alerta alerta : registro.alertas()) {
+            log.warn(
+                    "alerta={} evento={} personas={} hora={}",
+                    alerta.tipo(),
+                    evento.eventId(),
+                    alerta.pacienteIds().size(),
+                    alerta.hora());
         }
     }
 }

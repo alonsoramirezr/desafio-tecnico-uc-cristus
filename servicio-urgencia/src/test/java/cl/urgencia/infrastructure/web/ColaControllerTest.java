@@ -1,5 +1,6 @@
 package cl.urgencia.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -21,14 +22,22 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
-/** Ejemplos E1 a E7 de la spec del slice 1 y la atención completa del slice 2, con los eventos entregados. Cada prueba parte con la cola vacía. */
+/**
+ * La cola por HTTP, con los eventos entregados: ejemplos de las specs de los slices 1 a 3. Cada prueba parte con la cola
+ * vacía.
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 class ColaControllerTest {
 
     private static final Path EVENTOS = Path.of("../05_urgencia/eventos.jsonl");
+    private static final JsonMapper JSON = new JsonMapper();
+    private static final JsonNode EJEMPLOS =
+            JSON.readTree(Path.of("../05_urgencia/ejemplos_aceptacion.json").toFile());
 
     @Autowired
     private MockMvc mockMvc;
@@ -58,6 +67,7 @@ class ColaControllerTest {
                 .andExpect(content().json("""
                         {"instante": "2026-12-16T07:12:00-03:00",
                          "personas": [{"paciente_id": "PAC-201", "categoria_original": 3,
+                    "categoria_efectiva": 3, "escalada": false, "motivo": null,
                     "hora_llegada": "2026-12-16T06:00:00-03:00", "hora_triage": "2026-12-16T06:12:00-03:00",
                     "espera_min": 60, "excedio_objetivo": false}]}""", JsonCompareMode.STRICT));
         consultar("/api/v1/cola?en=2026-12-16T07:13")
@@ -66,25 +76,50 @@ class ColaControllerTest {
     }
 
     @Test
-    void e4OrdenaPorCategoriaYEspera() throws Exception {
+    void ca1YCa2QuienEsperaMasDelDobleSubeYSeExplicaPorQue() throws Exception {
         aceptar("EV-0021", "EV-0024", "EV-0103", "EV-0106", "EV-0107", "EV-0109", "EV-0115", "EV-0119");
 
         consultar("/api/v1/cola?en=2026-12-16T11:05").andExpect(content().json("""
                 {"instante": "2026-12-16T11:05:00-03:00",
                  "personas": [
                    {"paciente_id": "PAC-103", "categoria_original": 2,
+                    "categoria_efectiva": 2, "escalada": false, "motivo": null,
                     "hora_llegada": "2026-12-16T10:15:00-03:00", "hora_triage": "2026-12-16T10:20:00-03:00",
                     "espera_min": 45, "excedio_objetivo": true},
-                   {"paciente_id": "PAC-101", "categoria_original": 3,
-                    "hora_llegada": "2026-12-16T09:55:00-03:00", "hora_triage": "2026-12-16T10:00:00-03:00",
-                    "espera_min": 65, "excedio_objetivo": true},
                    {"paciente_id": "PAC-104", "categoria_original": 4,
+                    "categoria_efectiva": 3, "escalada": true,
+                    "motivo": "escalada de C4 a C3: espera 245 min > 2 x 120 min",
                     "hora_llegada": "2026-12-16T06:55:00-03:00", "hora_triage": "2026-12-16T07:00:00-03:00",
                     "espera_min": 245, "excedio_objetivo": true},
+                   {"paciente_id": "PAC-101", "categoria_original": 3,
+                    "categoria_efectiva": 3, "escalada": false, "motivo": null,
+                    "hora_llegada": "2026-12-16T09:55:00-03:00", "hora_triage": "2026-12-16T10:00:00-03:00",
+                    "espera_min": 65, "excedio_objetivo": true},
                    {"paciente_id": "PAC-102", "categoria_original": 4,
+                    "categoria_efectiva": 4, "escalada": false, "motivo": null,
                     "hora_llegada": "2026-12-16T10:00:00-03:00", "hora_triage": "2026-12-16T10:05:00-03:00",
                     "espera_min": 60, "excedio_objetivo": false}
                  ]}""", JsonCompareMode.STRICT));
+    }
+
+    @Test
+    void ca7LaColaDeLas12CoincideConLaEntregada() throws Exception {
+        JsonNode diaCompleto = EJEMPLOS.get("dia_completo");
+        for (String evento : Files.readAllLines(EVENTOS)) {
+            if (horaDe(evento).compareTo(diaCompleto.get("corte").asString()) <= 0) {
+                enviarJson(evento);
+            }
+        }
+
+        String cola = consultar("/api/v1/cola?en=2026-12-16T12:00")
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        // Se comparan el orden, la categoría efectiva y si escaló.
+        assertThat(resumen(JSON.readTree(cola).get("personas")))
+                .hasSize(25)
+                .isEqualTo(resumen(diaCompleto.get("cola_esperada")));
     }
 
     @Test
@@ -165,8 +200,26 @@ class ColaControllerTest {
     }
 
     private ResultActions enviar(String eventId) throws Exception {
+        return enviarJson(eventoEntregado(eventId));
+    }
+
+    private ResultActions enviarJson(String evento) throws Exception {
         return mockMvc.perform(
-                post("/api/v1/eventos").contentType(MediaType.APPLICATION_JSON).content(eventoEntregado(eventId)));
+                post("/api/v1/eventos").contentType(MediaType.APPLICATION_JSON).content(evento));
+    }
+
+    private static String horaDe(String evento) {
+        return JSON.readTree(evento).get("fecha_hora").asString();
+    }
+
+    private static List<String> resumen(JsonNode personas) {
+        return personas.valueStream()
+                .map(persona -> "%s C%d escalada=%b"
+                        .formatted(
+                                persona.get("paciente_id").asString(),
+                                persona.get("categoria_efectiva").asInt(),
+                                persona.get("escalada").asBoolean()))
+                .toList();
     }
 
     private ResultActions consultar(String ruta) throws Exception {

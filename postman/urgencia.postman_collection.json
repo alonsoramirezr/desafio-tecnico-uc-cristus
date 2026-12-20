@@ -97,6 +97,30 @@
         },
         "description": "Eventos rechazados y sus motivos, en el orden en que llegaron."
       }
+    },
+    {
+      "name": "Ver las alertas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/alertas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "alertas"
+          ],
+          "query": [
+            {
+              "key": "tipo",
+              "value": "SATURACION",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Alertas emitidas, de la más antigua a la más reciente. Activa el filtro tipo para ver solo las de ese tipo; un tipo que no existe responde 400."
+      }
     }
   ]
 }
