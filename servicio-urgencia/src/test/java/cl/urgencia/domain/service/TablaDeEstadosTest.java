@@ -1,5 +1,7 @@
 package cl.urgencia.domain.service;
 
+import static cl.urgencia.domain.ReglasDePrueba.SATURACION;
+import static cl.urgencia.domain.ReglasDePrueba.TIEMPOS;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import cl.urgencia.domain.model.Estado;
@@ -24,7 +26,7 @@ class TablaDeEstadosTest {
     private static final List<String> RECORRIDO = List.of("llegada", "triage", "inicio_atencion", "alta");
 
     private final InMemoryUrgenciaRepository repository = new InMemoryUrgenciaRepository();
-    private final EventoServiceImpl service = new EventoServiceImpl(repository);
+    private final EventoServiceImpl service = new EventoServiceImpl(repository, TIEMPOS, SATURACION);
     private int eventos;
 
     @ParameterizedTest

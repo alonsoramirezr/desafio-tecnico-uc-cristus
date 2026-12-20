@@ -90,7 +90,7 @@ Mientras está **en espera**, la persona tiene además una situación de box: *s
 ### Saturación (R7)
 
 - **FR21.** Emitir una alerta si hay 5 o más personas en espera con categoría efectiva C3. Se evalúa después de cada evento aceptado, con la hora más reciente ya procesada: un evento atrasado no hace retroceder el reloj. *(Decisiones D1 y D6)*
-- **FR22.** Deben pasar al menos 60 minutos entre dos alertas de saturación.
+- **FR22.** Deben pasar al menos 60 minutos entre dos alertas de saturación. Las 5 personas y los 60 minutos son configurables. *(Decisión D34)*
 
 ### Entrega de alertas
 
@@ -173,6 +173,8 @@ CA1 a CA6 vienen del enunciado, CA7 y CA8 de los ejemplos entregados y CA9 de la
 | D31 | Se ignoran los campos que el evento no necesita, y la categoría debe ser un número entero | El otro sistema puede agregar campos sin romper nada, y los datos entregados traen la categoría como número |
 | D32 | La cola muestra la hora de llegada y la de triage | La de triage permite comprobar la espera, y la de llegada explica los empates. Solo con la de llegada, la espera parecería mal calculada |
 | D33 | Un `event_id` ya recibido, pero con datos distintos, se rechaza con un motivo propio | Informarlo como duplicado ocultaría que un evento se perdió. No ocurre en los datos |
+| D34 | Las 5 personas y los 60 minutos de la saturación se pueden configurar | Dependen del tamaño de cada urgencia, igual que los tiempos objetivo |
+| D35 | La alerta de saturación indica los códigos de las personas en C3 | La cola cambia, y así queda constancia de quiénes esperaban en ese momento |
 
 ## 10. Preguntas abiertas
 

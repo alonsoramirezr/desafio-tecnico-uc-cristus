@@ -1,5 +1,6 @@
 package cl.urgencia.infrastructure.config;
 
+import cl.urgencia.domain.model.ReglaSaturacion;
 import cl.urgencia.domain.model.TiemposObjetivo;
 import cl.urgencia.domain.ports.in.ColaUseCase;
 import cl.urgencia.domain.ports.in.EventoUseCase;
@@ -21,8 +22,17 @@ public class BeanConfig {
     }
 
     @Bean
-    public EventoUseCase eventoUseCase(UrgenciaRepositoryPort urgenciaRepositoryPort) {
-        return new EventoServiceImpl(urgenciaRepositoryPort);
+    public ReglaSaturacion reglaSaturacion(UrgenciaProperties properties) {
+        UrgenciaProperties.Saturacion saturacion = properties.saturacion();
+        return new ReglaSaturacion(saturacion.personas(), saturacion.pausa());
+    }
+
+    @Bean
+    public EventoUseCase eventoUseCase(
+            UrgenciaRepositoryPort urgenciaRepositoryPort,
+            TiemposObjetivo tiemposObjetivo,
+            ReglaSaturacion reglaSaturacion) {
+        return new EventoServiceImpl(urgenciaRepositoryPort, tiemposObjetivo, reglaSaturacion);
     }
 
     @Bean

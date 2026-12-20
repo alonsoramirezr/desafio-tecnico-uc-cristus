@@ -1,37 +1,28 @@
 package cl.urgencia.domain.service;
 
+import static cl.urgencia.domain.ReglasDePrueba.SATURACION;
+import static cl.urgencia.domain.ReglasDePrueba.TIEMPOS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.AdditionalAnswers.delegatesTo;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 
-import cl.urgencia.domain.model.Categoria;
 import cl.urgencia.domain.model.Cola;
 import cl.urgencia.domain.model.EventoRecibido;
 import cl.urgencia.domain.model.PersonaEnCola;
 import cl.urgencia.domain.model.Result;
-import cl.urgencia.domain.model.TiemposObjetivo;
 import cl.urgencia.domain.ports.out.UrgenciaRepositoryPort;
 import cl.urgencia.infrastructure.persistence.InMemoryUrgenciaRepository;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class ColaServiceImplTest {
 
-    private static final TiemposObjetivo TIEMPOS = new TiemposObjetivo(Map.of(
-            Categoria.C1, Duration.ZERO,
-            Categoria.C2, Duration.ofMinutes(10),
-            Categoria.C3, Duration.ofMinutes(60),
-            Categoria.C4, Duration.ofMinutes(120),
-            Categoria.C5, Duration.ofMinutes(240)));
-
     private final InMemoryUrgenciaRepository repository = new InMemoryUrgenciaRepository();
-    private final EventoServiceImpl eventoService = new EventoServiceImpl(repository);
+    private final EventoServiceImpl eventoService = new EventoServiceImpl(repository, TIEMPOS, SATURACION);
     private final ColaServiceImpl service = new ColaServiceImpl(repository, TIEMPOS);
 
     @Test
@@ -121,7 +112,7 @@ class ColaServiceImplTest {
                 .when(conConsultaAlGuardar)
                 .save(any());
 
-        new EventoServiceImpl(conConsultaAlGuardar)
+        new EventoServiceImpl(conConsultaAlGuardar, TIEMPOS, SATURACION)
                 .registrar(new EventoRecibido("EV-2", "PAC-1", "triage", hora("09:10"), 3, null));
 
         assertThat(consultadas).hasSize(1);

@@ -1,11 +1,16 @@
 package cl.urgencia.domain.service;
 
+import cl.urgencia.domain.model.Alerta;
+import cl.urgencia.domain.model.Cola;
 import cl.urgencia.domain.model.Evento;
 import cl.urgencia.domain.model.EventoRecibido;
 import cl.urgencia.domain.model.EventoRegistrado;
 import cl.urgencia.domain.model.Persona;
 import cl.urgencia.domain.model.Registro;
+import cl.urgencia.domain.model.ReglaSaturacion;
 import cl.urgencia.domain.model.Result;
+import cl.urgencia.domain.model.TiemposObjetivo;
+import cl.urgencia.domain.model.TipoAlerta;
 import cl.urgencia.domain.ports.in.EventoUseCase;
 import cl.urgencia.domain.ports.out.UrgenciaRepositoryPort;
 import java.time.Instant;
@@ -15,9 +20,16 @@ import java.util.Optional;
 public class EventoServiceImpl implements EventoUseCase {
 
     private final UrgenciaRepositoryPort urgenciaRepositoryPort;
+    private final TiemposObjetivo tiemposObjetivo;
+    private final ReglaSaturacion reglaSaturacion;
 
-    public EventoServiceImpl(UrgenciaRepositoryPort urgenciaRepositoryPort) {
+    public EventoServiceImpl(
+            UrgenciaRepositoryPort urgenciaRepositoryPort,
+            TiemposObjetivo tiemposObjetivo,
+            ReglaSaturacion reglaSaturacion) {
         this.urgenciaRepositoryPort = urgenciaRepositoryPort;
+        this.tiemposObjetivo = tiemposObjetivo;
+        this.reglaSaturacion = reglaSaturacion;
     }
 
     /**
@@ -47,7 +59,7 @@ public class EventoServiceImpl implements EventoUseCase {
         List<EventoRegistrado> anteriores = urgenciaRepositoryPort.findEventos(evento.eventId());
         for (EventoRegistrado anterior : anteriores) {
             if (anterior.evento().equals(evento)) {
-                return Optional.of(new Registro(anterior, true));
+                return Optional.of(new Registro(anterior, true, List.of()));
             }
         }
         if (anteriores.isEmpty()) {
@@ -63,7 +75,17 @@ public class EventoServiceImpl implements EventoUseCase {
             case Result.Failure<Persona> f -> new EventoRegistrado(evento, f.errorMessage(), f.errorCode());
         };
         urgenciaRepositoryPort.saveEvento(registrado);
-        return new Registro(registrado, false);
+        return new Registro(registrado, false, registrado.aceptado() ? evaluarSaturacion() : List.of());
+    }
+
+    /** Usa la hora más reciente, no la del evento: uno atrasado no hace retroceder el reloj (FR21). */
+    private List<Alerta> evaluarSaturacion() {
+        Instant ahora = urgenciaRepositoryPort.findUltimaHora().orElseThrow(); // ya hay un evento aceptado
+        Cola cola = Cola.en(ahora, urgenciaRepositoryPort.findEnEspera(), tiemposObjetivo);
+        Optional<Alerta> ultimaAlerta = urgenciaRepositoryPort.findUltimaAlerta(TipoAlerta.SATURACION);
+        Optional<Alerta> alerta = reglaSaturacion.evaluar(cola, ultimaAlerta);
+        alerta.ifPresent(urgenciaRepositoryPort::saveAlerta);
+        return alerta.stream().toList();
     }
 
     private Result<Persona> aplicar(EventoRecibido recibido) {

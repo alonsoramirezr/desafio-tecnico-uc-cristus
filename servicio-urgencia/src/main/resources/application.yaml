@@ -23,3 +23,7 @@ urgencia:
     C3: 60m
     C4: 120m
     C5: 240m
+  # Cuántas personas en C3 emiten una alerta, y cuánto se espera antes de la siguiente (spec.md, FR21 y FR22).
+  saturacion:
+    personas: 5
+    pausa: 60m
