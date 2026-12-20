@@ -9,6 +9,9 @@ build/
 *.env
 !.env.example
 
+# Datos locales del simulador de camas (D53)
+datos/
+
 # Editores y sistema
 .idea/
 *.iml

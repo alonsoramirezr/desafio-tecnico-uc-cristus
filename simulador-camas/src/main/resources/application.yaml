@@ -6,3 +6,19 @@ server:
   # Solo acepta conexiones del mismo computador (plan.md, H1).
   address: 127.0.0.1
   port: 8081
+
+# Contrato entregado: 05_urgencia/sistema_camas_simulado.md (spec.md, FR23 a FR25).
+camas:
+  # Cantidad de boxes (D5).
+  boxes: 8
+  # Demora máxima de cada respuesta y probabilidad de falla 503 (D47).
+  demora-maxima: 6s
+  probabilidad-falla: 0.2
+  # Una semilla repite la misma secuencia; sin ella, cada inicio es distinto (FR24).
+  # semilla: 42
+  # Secuencia fija al iniciar, por ejemplo FALLA,FALLA,EXITO; después sigue el azar (D49).
+  # secuencia: FALLA,FALLA,EXITO
+  # Divide las demoras por 10 (FR24).
+  rapido: false
+  # Archivo con las asignaciones, para recordarlas al reiniciar (D18 y D53).
+  archivo: datos/camas.json

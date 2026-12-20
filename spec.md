@@ -185,6 +185,14 @@ CA1 a CA6 vienen del enunciado, CA7 y CA8 de los ejemplos entregados y CA9 de la
 | D43 | Pedir el registro de una persona sin ninguna entrada responde 404 `PERSONA_NO_ENCONTRADA` | Distingue un código mal escrito de una persona sin cambios |
 | D44 | Quien se conecta por primera vez recibe solo los avisos nuevos; al reconectar con `Last-Event-ID` recibe los que se perdió | Las alertas anteriores ya están en la lista, y así una conexión nueva no recibe decenas de avisos viejos |
 | D45 | La conexión en vivo envía un latido cada 15 segundos, configurable | Detecta conexiones muertas y evita que un intermediario corte una conexión sin avisos |
+| D46 | El simulador se organiza en forma simple: controlador, servicio y archivo, sin puertos | Es un programa de prueba pequeño; sus reglas igual se prueban sin Spring |
+| D47 | Cada llamada al simulador falla con probabilidad de 20%, y la demora es al azar entre 0 y 6 segundos. Ambas salen de la misma semilla | Las fallas pueden repetirse seguidas, que es lo que pone a prueba los reintentos, y la semilla repite la secuencia (FR24) |
+| D48 | La demora se aplica a toda respuesta, también al 503 | Un sistema que falla suele estar lento, y así el tiempo máximo del conector se prueba también con fallas |
+| D49 | Las pruebas fijan una secuencia exacta al iniciar el simulador, con los pasos `EXITO`, `FALLA` y `LENTA` (demora máxima y éxito). Terminada la secuencia, sigue el azar | No agrega un endpoint sin protección que cambie el comportamiento |
+| D50 | `POST /liberar` responde siempre 200 y anula la clave, aunque nunca se haya asignado. Una asignación con clave anulada responde 409 `CLAVE_LIBERADA` | Cierra la carrera en que la liberación llega antes que una asignación lenta (FR30) |
+| D51 | El simulador entrega el box libre de menor número | Es predecible en pruebas y logs |
+| D52 | Una clave usada por otra persona responde 422 `CLAVE_DE_OTRA_PERSONA`. El simulador no impide que una persona tenga dos boxes con claves distintas | Como un sistema real ingenuo: así `GET /estado` puede mostrar si el conector duplicó (FR16) |
+| D53 | El simulador guarda todo su estado en un archivo JSON que reemplaza de una vez en cada cambio | Nunca queda un archivo a medio escribir |
 
 ## 10. Preguntas abiertas
 

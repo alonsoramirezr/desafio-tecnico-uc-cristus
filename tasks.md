@@ -103,11 +103,11 @@ Reemplaza la memoria por PostgreSQL. Las pruebas del hito 1 deben seguir pasando
 
 ## Hito 4: simulador de camas
 
-- [ ] **T20.** `POST /asignar` y `GET /estado`, con memoria de claves que sobrevive a un reinicio. — FR23, D18
+- [x] **T20.** `POST /asignar` y `GET /estado`, con memoria de claves que sobrevive a un reinicio. — FR23, D18
   - *Verificación:* la misma clave devuelve el mismo box, también en simultáneo y tras reiniciar.
-- [ ] **T21.** Demoras, fallas, semilla, secuencia fija y modo rápido. — FR23, FR24, D22, D-5
+- [x] **T21.** Demoras, fallas, semilla, secuencia fija y modo rápido. — FR23, FR24, D22, D-5
   - *Verificación:* la misma semilla repite la secuencia, y una respuesta lenta deja el box asignado.
-- [ ] **T22.** `POST /liberar` y cantidad de boxes configurable. — FR25, D23, D-6
+- [x] **T22.** `POST /liberar` y cantidad de boxes configurable. — FR25, D23, D-6
   - *Verificación:* liberar dos veces no afecta a otra persona, una clave liberada no asigna y sin boxes responde 409.
 
 ## Hito 5: asignación de box
