@@ -10,9 +10,10 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
  * Base de las pruebas que levantan Spring: usan un PostgreSQL real en contenedor (plan.md, F1), compartido por todas, y
- * parten cada prueba con las tablas vacías. La revisión periódica se apaga para que cada prueba decida cuándo revisar.
+ * parten cada prueba con las tablas vacías. La revisión periódica y el procesador de camas se apagan para que cada prueba decida cuándo
+ * revisar y procesar.
  */
-@TestPropertySource(properties = "urgencia.revision.activa=false")
+@TestPropertySource(properties = {"urgencia.revision.activa=false", "urgencia.camas.procesador.activo=false"})
 public abstract class PruebaConPostgres {
 
     private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine");
@@ -33,8 +34,10 @@ public abstract class PruebaConPostgres {
 
     @BeforeEach
     void vaciarTablas() {
-        jdbcTemplate.execute("truncate evento, persona, alerta, aviso, historial restart identity");
-        jdbcTemplate.execute("update control set ultima_hora = null");
+        jdbcTemplate.execute(
+                "truncate evento, persona, alerta, aviso, historial, solicitud_box, intento_camas restart identity");
+        jdbcTemplate.execute(
+                "update control set ultima_hora = null, pausa_camas_ms = null, proximo_intento_camas = null, camas_sin_respuesta = false");
         jdbcTemplate.execute("alter sequence orden_triage restart");
     }
 }

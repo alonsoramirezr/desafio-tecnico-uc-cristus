@@ -4,9 +4,13 @@ import cl.urgencia.domain.model.Alerta;
 import cl.urgencia.domain.model.Aviso;
 import cl.urgencia.domain.model.AvisoEmitido;
 import cl.urgencia.domain.model.EntradaHistorial;
+import cl.urgencia.domain.model.EstadoCamas;
 import cl.urgencia.domain.model.EventoRegistrado;
+import cl.urgencia.domain.model.IntentoCamas;
 import cl.urgencia.domain.model.Persona;
+import cl.urgencia.domain.model.SolicitudBox;
 import cl.urgencia.domain.model.TipoAlerta;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -71,4 +75,20 @@ public interface UrgenciaRepositoryPort {
 
     /** Entrega un número mayor en cada llamada. Es el último desempate de la cola (D16). */
     long nextOrdenTriage();
+
+    Optional<SolicitudBox> findSolicitud(String pacienteId);
+
+    /** En el orden en que se pidieron. */
+    List<SolicitudBox> findSolicitudes();
+
+    void saveSolicitud(SolicitudBox solicitud);
+
+    /** La pausa compartida; sin datos, la inicial y sin próximo intento. */
+    EstadoCamas findEstadoCamas(Duration pausaInicial);
+
+    void saveEstadoCamas(EstadoCamas estado);
+
+    void saveIntento(IntentoCamas intento);
+
+    List<IntentoCamas> findIntentos();
 }

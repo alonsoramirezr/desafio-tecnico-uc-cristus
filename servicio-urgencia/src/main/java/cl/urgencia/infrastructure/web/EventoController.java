@@ -41,7 +41,9 @@ public class EventoController {
     @Operation(summary = "Registrar un evento")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Evento duplicado, con su resultado original"),
-        @ApiResponse(responseCode = "201", description = "Evento aceptado, con advertencias si el box estaba ocupado"),
+        @ApiResponse(
+                responseCode = "201",
+                description = "Evento aceptado, con advertencias si el box estaba ocupado o es distinto del asignado"),
         @ApiResponse(responseCode = "400", description = "El cuerpo no es un JSON"),
         @ApiResponse(responseCode = "413", description = "La petición supera los 10 KB"),
         @ApiResponse(responseCode = "422", description = "Evento rechazado, con su motivo"),
@@ -113,11 +115,7 @@ public class EventoController {
                     codigo);
         }
         for (String advertencia : registro.advertencias()) {
-            log.warn(
-                    "evento={} paciente={} advertencia=BOX_OCUPADO detalle=\"{}\"",
-                    evento.eventId(),
-                    evento.pacienteId(),
-                    advertencia);
+            log.warn("evento={} paciente={} advertencia=\"{}\"", evento.eventId(), evento.pacienteId(), advertencia);
         }
         for (Alerta alerta : registro.alertas()) {
             log.warn(

@@ -16,6 +16,9 @@ public class ControlEntity {
     private Short id;
 
     private Instant ultimaHora;
+    private Long pausaCamasMs;
+    private Instant proximoIntentoCamas;
+    private boolean camasSinRespuesta;
 
     protected ControlEntity() {}
 
@@ -25,5 +28,29 @@ public class ControlEntity {
 
     public void setUltimaHora(Instant ultimaHora) {
         this.ultimaHora = ultimaHora;
+    }
+
+    public Long getPausaCamasMs() {
+        return pausaCamasMs;
+    }
+
+    public void setPausaCamasMs(Long pausaCamasMs) {
+        this.pausaCamasMs = pausaCamasMs;
+    }
+
+    public Instant getProximoIntentoCamas() {
+        return proximoIntentoCamas;
+    }
+
+    public void setProximoIntentoCamas(Instant proximoIntentoCamas) {
+        this.proximoIntentoCamas = proximoIntentoCamas;
+    }
+
+    public boolean isCamasSinRespuesta() {
+        return camasSinRespuesta;
+    }
+
+    public void setCamasSinRespuesta(boolean camasSinRespuesta) {
+        this.camasSinRespuesta = camasSinRespuesta;
     }
 }

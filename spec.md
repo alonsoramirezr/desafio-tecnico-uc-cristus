@@ -193,6 +193,18 @@ CA1 a CA6 vienen del enunciado, CA7 y CA8 de los ejemplos entregados y CA9 de la
 | D51 | El simulador entrega el box libre de menor número | Es predecible en pruebas y logs |
 | D52 | Una clave usada por otra persona responde 422 `CLAVE_DE_OTRA_PERSONA`. El simulador no impide que una persona tenga dos boxes con claves distintas | Como un sistema real ingenuo: así `GET /estado` puede mostrar si el conector duplicó (FR16) |
 | D53 | El simulador guarda todo su estado en un archivo JSON que reemplaza de una vez en cada cambio | Nunca queda un archivo a medio escribir |
+| D54 | Dentro de los 3 intentos solo se reintenta la falla 503, la demora y la falta de conexión. `SIN_BOXES`, `CLAVE_LIBERADA` o una respuesta inesperada terminan los intentos de inmediato | Reintentar no libera un box (FR31) ni arregla una petición que camas no acepta |
+| D55 | Una persona pendiente recibe también 3 intentos en cada pasada | Con 1 de cada 5 llamadas fallando al azar, un solo intento reiniciaría la pausa aunque camas funcione |
+| D56 | Una pasada recorre las solicitudes nuevas y pendientes en el orden de la cola y se detiene en la primera persona sin box. Las nuevas que quedan detrás pasan a pendientes sin intentar, cada una con su alerta | Nadie menos urgente recibe box antes que una persona pendiente, y camas no recibe llamadas de más durante una caída |
+| D57 | Una persona pendiente por falta de boxes se reintenta apenas se libera un box del sistema, y si no, con la pausa compartida | Reacciona al instante cuando el propio sistema libera un box |
+| D58 | Un box asignado se avisa en vivo como `BOX_ASIGNADO`, sin ser alerta. Quedar pendiente es la alerta `PENDIENTE_BOX`, una por persona, con el motivo en el detalle | La lista de alertas sigue mostrando solo problemas |
+| D59 | La cola muestra en cada persona su `solicitud_box`: situación y box, o `null` si no la tiene | Quien ya pidió box sigue en la cola, marcado (FR13) |
+| D60 | Si la atención comienza durante una solicitud, se detienen los reintentos. Terminada la llamada en curso, se consulta `GET /estado`: un box distinto se libera, el mismo se conserva y sin box igual se libera la clave para anularla | Nunca se libera el box que la persona está usando, y una llamada atrasada no puede asignar (D50) |
+| D61 | Las pruebas del conector usan un servidor HTTP mínimo del JDK | Prueba HTTP y tiempos reales sin agregar dependencias |
+| D62 | Cada llamada a camas queda en la tabla `intento_camas`, y las métricas se calculan desde ahí | Son exactas, se pueden auditar e incluyen las liberaciones |
+| D63 | `GET /asignaciones` lista todas las solicitudes con su situación, con filtro opcional por situación | Permite seguir la recuperación de una caída |
+| D64 | `urgencia.camas.rapido` divide por 10 el tiempo máximo y todas las pausas del conector | Coincide con el modo rápido del simulador |
+| D65 | Las liberaciones esperan la pausa compartida solo si camas no responde; si la pausa es por falta de boxes, se liberan de inmediato | Sin esto, D57 no se cumple: el box liberado esperaría la pausa. Surgió al probar T27; aprobada por Alonso |
 
 ## 10. Preguntas abiertas
 

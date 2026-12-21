@@ -5,8 +5,11 @@ import cl.urgencia.domain.model.Aviso;
 import cl.urgencia.domain.model.AvisoEmitido;
 import cl.urgencia.domain.model.EntradaHistorial;
 import cl.urgencia.domain.model.Estado;
+import cl.urgencia.domain.model.EstadoCamas;
 import cl.urgencia.domain.model.EventoRegistrado;
+import cl.urgencia.domain.model.IntentoCamas;
 import cl.urgencia.domain.model.Persona;
+import cl.urgencia.domain.model.SolicitudBox;
 import cl.urgencia.domain.model.TipoAlerta;
 import cl.urgencia.domain.model.TipoEntrada;
 import cl.urgencia.domain.ports.out.UrgenciaRepositoryPort;
@@ -15,7 +18,10 @@ import cl.urgencia.infrastructure.persistence.entities.AvisoEntity;
 import cl.urgencia.infrastructure.persistence.entities.ControlEntity;
 import cl.urgencia.infrastructure.persistence.entities.EventoEntity;
 import cl.urgencia.infrastructure.persistence.entities.HistorialEntity;
+import cl.urgencia.infrastructure.persistence.entities.IntentoCamasEntity;
 import cl.urgencia.infrastructure.persistence.entities.PersonaEntity;
+import cl.urgencia.infrastructure.persistence.entities.SolicitudBoxEntity;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -33,6 +39,8 @@ public class PostgresUrgenciaRepository implements UrgenciaRepositoryPort {
     private final AvisoJpaRepository avisos;
     private final HistorialJpaRepository historial;
     private final ControlJpaRepository control;
+    private final SolicitudBoxJpaRepository solicitudes;
+    private final IntentoCamasJpaRepository intentos;
 
     public PostgresUrgenciaRepository(
             EventoJpaRepository eventos,
@@ -40,13 +48,17 @@ public class PostgresUrgenciaRepository implements UrgenciaRepositoryPort {
             AlertaJpaRepository alertas,
             AvisoJpaRepository avisos,
             HistorialJpaRepository historial,
-            ControlJpaRepository control) {
+            ControlJpaRepository control,
+            SolicitudBoxJpaRepository solicitudes,
+            IntentoCamasJpaRepository intentos) {
         this.eventos = eventos;
         this.personas = personas;
         this.alertas = alertas;
         this.avisos = avisos;
         this.historial = historial;
         this.control = control;
+        this.solicitudes = solicitudes;
+        this.intentos = intentos;
     }
 
     @Override
@@ -164,5 +176,57 @@ public class PostgresUrgenciaRepository implements UrgenciaRepositoryPort {
     @Override
     public long nextOrdenTriage() {
         return control.nextOrdenTriage();
+    }
+
+    @Override
+    public Optional<SolicitudBox> findSolicitud(String pacienteId) {
+        return solicitudes.findById(pacienteId).map(SolicitudBoxEntity::toDomain);
+    }
+
+    @Override
+    public List<SolicitudBox> findSolicitudes() {
+        return solicitudes.findAllByOrderByOrden().stream()
+                .map(SolicitudBoxEntity::toDomain)
+                .toList();
+    }
+
+    /** Actualiza la fila existente para conservar el orden que asignó la base. */
+    @Override
+    public void saveSolicitud(SolicitudBox solicitud) {
+        Optional<SolicitudBoxEntity> existente = solicitudes.findById(solicitud.pacienteId());
+        if (existente.isPresent()) {
+            existente.get().actualizar(solicitud);
+            solicitudes.saveAndFlush(existente.get());
+        } else {
+            solicitudes.saveAndFlush(SolicitudBoxEntity.from(solicitud));
+        }
+    }
+
+    @Override
+    public EstadoCamas findEstadoCamas(Duration pausaInicial) {
+        ControlEntity fila = control.findById(ControlEntity.ID).orElseThrow();
+        Duration pausa = fila.getPausaCamasMs() == null ? pausaInicial : Duration.ofMillis(fila.getPausaCamasMs());
+        return new EstadoCamas(pausa, fila.getProximoIntentoCamas(), fila.isCamasSinRespuesta());
+    }
+
+    @Override
+    public void saveEstadoCamas(EstadoCamas estado) {
+        ControlEntity fila = control.findById(ControlEntity.ID).orElseThrow();
+        fila.setPausaCamasMs(estado.pausa().toMillis());
+        fila.setProximoIntentoCamas(estado.proximoIntento());
+        fila.setCamasSinRespuesta(estado.sinRespuesta());
+        control.save(fila);
+    }
+
+    @Override
+    public void saveIntento(IntentoCamas intento) {
+        intentos.save(IntentoCamasEntity.from(intento));
+    }
+
+    @Override
+    public List<IntentoCamas> findIntentos() {
+        return intentos.findAllByOrderById().stream()
+                .map(IntentoCamasEntity::toDomain)
+                .toList();
     }
 }

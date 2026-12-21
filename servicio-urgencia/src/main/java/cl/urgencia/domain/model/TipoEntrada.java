@@ -6,5 +6,7 @@ public enum TipoEntrada {
     RECHAZO,
     ADVERTENCIA,
     ESCALAMIENTO,
-    ALERTA
+    ALERTA,
+    /** Un cambio en la solicitud de box (FR26). */
+    BOX
 }

@@ -5,11 +5,15 @@ import cl.urgencia.domain.model.Aviso;
 import cl.urgencia.domain.model.AvisoEmitido;
 import cl.urgencia.domain.model.EntradaHistorial;
 import cl.urgencia.domain.model.Estado;
+import cl.urgencia.domain.model.EstadoCamas;
 import cl.urgencia.domain.model.EventoRegistrado;
+import cl.urgencia.domain.model.IntentoCamas;
 import cl.urgencia.domain.model.Persona;
+import cl.urgencia.domain.model.SolicitudBox;
 import cl.urgencia.domain.model.TipoAlerta;
 import cl.urgencia.domain.model.TipoEntrada;
 import cl.urgencia.domain.ports.out.UrgenciaRepositoryPort;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +22,7 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
@@ -32,6 +37,10 @@ public class InMemoryUrgenciaRepository implements UrgenciaRepositoryPort {
     private final AtomicLong ultimoAviso = new AtomicLong();
     private final AtomicLong ultimoOrdenTriage = new AtomicLong();
     private volatile Instant ultimaHora;
+    private final Map<String, SolicitudBox> solicitudes = new ConcurrentHashMap<>();
+    private final List<String> ordenSolicitudes = new CopyOnWriteArrayList<>();
+    private final Queue<IntentoCamas> intentos = new ConcurrentLinkedQueue<>();
+    private volatile EstadoCamas estadoCamas;
 
     @Override
     public void bloquearProcesamiento() {
@@ -150,5 +159,42 @@ public class InMemoryUrgenciaRepository implements UrgenciaRepositoryPort {
     @Override
     public long nextOrdenTriage() {
         return ultimoOrdenTriage.incrementAndGet();
+    }
+
+    @Override
+    public Optional<SolicitudBox> findSolicitud(String pacienteId) {
+        return Optional.ofNullable(solicitudes.get(pacienteId));
+    }
+
+    @Override
+    public List<SolicitudBox> findSolicitudes() {
+        return ordenSolicitudes.stream().map(solicitudes::get).toList();
+    }
+
+    @Override
+    public void saveSolicitud(SolicitudBox solicitud) {
+        if (solicitudes.put(solicitud.pacienteId(), solicitud) == null) {
+            ordenSolicitudes.add(solicitud.pacienteId());
+        }
+    }
+
+    @Override
+    public EstadoCamas findEstadoCamas(Duration pausaInicial) {
+        return estadoCamas == null ? new EstadoCamas(pausaInicial, null, false) : estadoCamas;
+    }
+
+    @Override
+    public void saveEstadoCamas(EstadoCamas estado) {
+        this.estadoCamas = estado;
+    }
+
+    @Override
+    public void saveIntento(IntentoCamas intento) {
+        intentos.add(intento);
+    }
+
+    @Override
+    public List<IntentoCamas> findIntentos() {
+        return List.copyOf(intentos);
     }
 }

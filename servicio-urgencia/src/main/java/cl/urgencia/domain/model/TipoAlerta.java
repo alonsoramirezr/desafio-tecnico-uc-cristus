@@ -4,7 +4,8 @@ import java.util.Arrays;
 
 public enum TipoAlerta {
     SATURACION,
-    TIEMPO_EXCEDIDO;
+    TIEMPO_EXCEDIDO,
+    PENDIENTE_BOX;
 
     /** Reconoce el tipo solo si se escribe tal como se llama, igual que los tipos de evento. */
     public static Result<TipoAlerta> desde(String tipo) {
