@@ -1,5 +1,8 @@
-# Base de datos del servicio de urgencia. T31 agrega los dos programas.
-# Uso: cp .env.example .env (y cambiar la contraseña), luego docker compose up -d
+# La base y los dos programas (T31). Uso: cp .env.example .env (y cambiar la contraseña), luego docker compose up -d --build
+# Cargar el día: docker compose run --rm cargador --hasta=2026-12-16T12:00 (spec.md, D69).
+#
+# Los programas escuchan en todas las interfaces dentro de su contenedor, para que se encuentren entre sí, pero todos
+# los puertos se publican solo en 127.0.0.1: nada es accesible desde la red (plan.md, H1, y spec.md, D66 y D67).
 services:
   postgres:
     image: postgres:17-alpine
@@ -7,9 +10,8 @@ services:
       POSTGRES_DB: urgencia
       POSTGRES_USER: urgencia
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
-    # Solo accesible desde este computador (plan.md, H1).
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${PUERTO_BASE:-5432}:5432"
     volumes:
       - datos-urgencia:/var/lib/postgresql/data
     healthcheck:
@@ -17,5 +19,61 @@ services:
       interval: 2s
       retries: 15
 
+  urgencia:
+    build:
+      context: .
+      args:
+        MODULO: servicio-urgencia
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      DB_HOST: postgres
+      DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
+      URGENCIA_CAMAS_URL: http://camas:8081
+      URGENCIA_CAMAS_RAPIDO: ${MODO_RAPIDO:-false}
+    ports:
+      - "127.0.0.1:${PUERTO_URGENCIA:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8080"]
+      interval: 2s
+      retries: 30
+
+  camas:
+    build:
+      context: .
+      args:
+        MODULO: simulador-camas
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      CAMAS_RAPIDO: ${MODO_RAPIDO:-false}
+    ports:
+      - "127.0.0.1:${PUERTO_CAMAS:-8081}:8081"
+    # Las asignaciones sobreviven a apagar y encender el simulador (D18 y D53).
+    volumes:
+      - datos-camas:/app/datos
+
+  # Envía 05_urgencia/eventos.jsonl al servicio; solo corre cuando se pide (spec.md, D69).
+  cargador:
+    profiles: ["carga"]
+    build:
+      context: .
+      args:
+        MODULO: servicio-urgencia
+    entrypoint:
+      - java
+      - -Dloader.main=cl.urgencia.infrastructure.carga.CargadorEventos
+      - -cp
+      - app.jar
+      - org.springframework.boot.loader.launch.PropertiesLauncher
+      - --url=http://urgencia:8080/api/v1
+    volumes:
+      - ./05_urgencia:/app/05_urgencia:ro
+    depends_on:
+      urgencia:
+        condition: service_healthy
+
 volumes:
   datos-urgencia:
+  datos-camas:

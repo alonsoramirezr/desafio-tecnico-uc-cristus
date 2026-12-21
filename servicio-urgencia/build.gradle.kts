@@ -6,8 +6,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.flywaydb:flyway-database-postgresql")
     runtimeOnly("org.postgresql:postgresql")
-    // Solo las anotaciones que describen la API. Es la versión que usa springdoc 3.3.0, que generará el Swagger.
-    implementation("io.swagger.core.v3:swagger-annotations:3.0.0")
+    // Genera /v3/api-docs y /swagger-ui.html a partir de las anotaciones de los controladores (spec.md, D70).
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0")
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.testcontainers:testcontainers-postgresql")

@@ -205,6 +205,11 @@ CA1 a CA6 vienen del enunciado, CA7 y CA8 de los ejemplos entregados y CA9 de la
 | D63 | `GET /asignaciones` lista todas las solicitudes con su situación, con filtro opcional por situación | Permite seguir la recuperación de una caída |
 | D64 | `urgencia.camas.rapido` divide por 10 el tiempo máximo y todas las pausas del conector | Coincide con el modo rápido del simulador |
 | D65 | Las liberaciones esperan la pausa compartida solo si camas no responde; si la pausa es por falta de boxes, se liberan de inmediato | Sin esto, D57 no se cumple: el box liberado esperaría la pausa. Surgió al probar T27; aprobada por Alonso |
+| D66 | En Compose, la base se publica solo en 127.0.0.1 del computador; nunca hacia la red | Permite conectarse con un cliente gráfico; corrige la verificación original de T31 y H1 |
+| D67 | Dentro de los contenedores los programas escuchan en todas las interfaces, pero Compose publica sus puertos solo en 127.0.0.1 | Dentro de Docker, 127.0.0.1 es el propio contenedor: sin esto, ni el otro programa ni el computador podrían llegar. H1 se cumple en la publicación |
+| D68 | Las imágenes se compilan dentro de Docker, en dos etapas | Quien evalúa solo necesita Docker, no Java |
+| D69 | Los eventos se cargan con un servicio `cargador` de Compose, bajo un perfil, que usa la imagen del servicio | Cargar el día no requiere Java en el computador |
+| D70 | Ambos programas publican su documentación en `/swagger-ui.html` con springdoc | Completa J12; usa las anotaciones que ya existen |
 
 ## 10. Preguntas abiertas
 
