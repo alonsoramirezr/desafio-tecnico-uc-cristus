@@ -170,6 +170,72 @@
       }
     },
     {
+      "name": "Pedir box",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"paciente_id\": \"PAC-103\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/asignaciones",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "asignaciones"
+          ]
+        },
+        "description": "Para la siguiente persona de la cola sin solicitud. 202 si se crea, 200 si ya tenía, 409 con quién sigue."
+      }
+    },
+    {
+      "name": "Ver asignaciones",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/asignaciones?situacion=PENDIENTE",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "asignaciones"
+          ],
+          "query": [
+            {
+              "key": "situacion",
+              "value": "PENDIENTE"
+            }
+          ]
+        },
+        "description": "Todas las solicitudes; filtra con situacion=PENDIENTE, ASIGNADA, etc."
+      }
+    },
+    {
+      "name": "Ver métricas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/metricas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "metricas"
+          ]
+        },
+        "description": "Intentos, reintentos, fallas y demoras por operación, y personas pendientes o atrasadas."
+      }
+    },
+    {
       "name": "Simulador de camas",
       "item": [
         {

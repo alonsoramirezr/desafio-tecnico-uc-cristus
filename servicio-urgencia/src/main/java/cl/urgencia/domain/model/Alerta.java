@@ -21,4 +21,13 @@ public record Alerta(TipoAlerta tipo, Instant hora, String detalle, List<String>
                 .formatted(persona.pacienteId(), enCola.esperaMin(), objetivoMin, persona.categoria());
         return new Alerta(TipoAlerta.TIEMPO_EXCEDIDO, hora, detalle, List.of(persona.pacienteId()));
     }
+
+    /** Una sola por persona (D25). */
+    public static Alerta pendienteBox(Instant hora, String pacienteId, MotivoPendiente motivo) {
+        return new Alerta(
+                TipoAlerta.PENDIENTE_BOX,
+                hora,
+                pacienteId + " pendiente de box: " + motivo.descripcion(),
+                List.of(pacienteId));
+    }
 }

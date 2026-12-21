@@ -112,21 +112,21 @@ Reemplaza la memoria por PostgreSQL. Las pruebas del hito 1 deben seguir pasando
 
 ## Hito 5: asignación de box
 
-- [ ] **T23.** Conector que espera 3 segundos en total y distingue cada respuesta. — FR14, FR31
+- [x] **T23.** Conector que espera 3 segundos en total y distingue cada respuesta. — FR14, FR31
   - *Verificación:* box, 503, demora, sin conexión y sin boxes.
-- [ ] **T24.** 🧭 Política de reintentos y pausas. — FR14, FR15, D-3, D-4, CA5
+- [x] **T24.** 🧭 Política de reintentos y pausas. — FR14, FR15, D-3, D-4, CA5
   - *Verificación:* falla, falla, éxito deja un solo box; se detiene si no hay boxes o si la atención comenzó.
-- [ ] **T25.** `POST /asignaciones` y `GET /asignaciones`. — FR13, FR33, FR35, A5, D-1
+- [x] **T25.** `POST /asignaciones` y `GET /asignaciones`. — FR13, FR33, FR35, A5, D-1
   - *Verificación:* 202, repetido 200 con la misma solicitud, y 409 con quién sigue.
-- [ ] **T26.** Procesador que atiende solicitudes de a una y por prioridad. — FR16, FR17, FR19, FR31, FR33, FR34, CA6, D-2, FR38
+- [x] **T26.** Procesador que atiende solicitudes de a una y por prioridad. — FR16, FR17, FR19, FR31, FR33, FR34, CA6, D-2, FR38
   - *Verificación:* CA6 con una sola alerta por persona; la cola y los eventos responden mientras camas demora. Filtrar el log por una persona muestra todos sus intentos.
-- [ ] **T27.** Recuperación de personas pendientes. — FR15, FR18, G2
+- [x] **T27.** Recuperación de personas pendientes. — FR15, FR18, G2
   - *Verificación:* pausas de 5 a 60 segundos, orden de la cola y vuelta a 5 segundos cuando camas responde.
-- [ ] **T28.** Liberar boxes al egresar o si la atención comenzó en otro, y advertir el box distinto del asignado. — FR6, FR16, FR20, FR30, D41
+- [x] **T28.** Liberar boxes al egresar o si la atención comenzó en otro, y advertir el box distinto del asignado. — FR6, FR16, FR20, FR30, D41
   - *Verificación:* respuesta perdida con el mismo box y con otro; liberación con camas caído.
-- [ ] **T29.** Caída de dos horas y reinicio a mitad de una solicitud. — FR18, D13, CA9
+- [x] **T29.** Caída de dos horas y reinicio a mitad de una solicitud. — FR18, D13, CA9
   - *Verificación:* CA9 con reloj simulado, sin personas perdidas ni boxes duplicados.
-- [ ] **T30.** `GET /metricas`. — FR27, F2
+- [x] **T30.** `GET /metricas`. — FR27, F2
   - *Verificación:* los números coinciden con un escenario conocido y se conservan tras reiniciar.
 
 ## Hito 6: entrega

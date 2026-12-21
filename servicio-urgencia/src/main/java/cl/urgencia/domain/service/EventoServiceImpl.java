@@ -30,6 +30,7 @@ public class EventoServiceImpl implements EventoUseCase {
     private final ReglaSaturacion reglaSaturacion;
     private final RelojUrgenciaPort relojUrgenciaPort;
     private final RevisorDeAtrasos revisorDeAtrasos;
+    private final ReaccionDeSolicitudes reaccionDeSolicitudes;
 
     public EventoServiceImpl(
             UrgenciaRepositoryPort urgenciaRepositoryPort,
@@ -41,6 +42,7 @@ public class EventoServiceImpl implements EventoUseCase {
         this.reglaSaturacion = reglaSaturacion;
         this.relojUrgenciaPort = relojUrgenciaPort;
         this.revisorDeAtrasos = new RevisorDeAtrasos(urgenciaRepositoryPort, tiemposObjetivo);
+        this.reaccionDeSolicitudes = new ReaccionDeSolicitudes(urgenciaRepositoryPort);
     }
 
     /**
@@ -113,8 +115,14 @@ public class EventoServiceImpl implements EventoUseCase {
         };
         urgenciaRepositoryPort.saveEvento(registrado);
         registrarHistorial(registrado, result, advertencias);
+        List<String> todas = new ArrayList<>(advertencias);
+        if (result instanceof Result.Success<Persona>(Persona persona)) {
+            List<String> deLaSolicitud = reaccionarEnSolicitud(persona, evento);
+            deLaSolicitud.forEach(advertencia -> anotar(evento, TipoEntrada.ADVERTENCIA, advertencia));
+            todas.addAll(deLaSolicitud);
+        }
         List<Alerta> alertas = registrado.aceptado() ? revisarCola() : List.of();
-        return new Registro(registrado, false, alertas, advertencias);
+        return new Registro(registrado, false, alertas, todas);
     }
 
     /** Lo que el evento cambió en la persona, o por qué se rechazó (FR26). Sin código de persona no hay a quién anotarlo. */
@@ -188,6 +196,18 @@ public class EventoServiceImpl implements EventoUseCase {
                 .map(otra -> persona.box() + " está ocupado por " + otra.pacienteId())
                 .stream()
                 .toList();
+    }
+
+    /** Al iniciar la atención o egresar, la solicitud de box se cancela o su box queda por liberar (FR20 y FR30). */
+    private List<String> reaccionarEnSolicitud(Persona persona, EventoRecibido evento) {
+        return switch (persona.estado()) {
+            case EN_ATENCION -> reaccionDeSolicitudes.alIniciarAtencion(persona, evento.fechaHora(), evento.eventId());
+            case EGRESADA -> {
+                reaccionDeSolicitudes.alEgresar(persona, evento.fechaHora(), evento.eventId());
+                yield List.of();
+            }
+            case LLEGO, EN_ESPERA -> List.of();
+        };
     }
 
     /** Un evento atrasado no la hace retroceder. */

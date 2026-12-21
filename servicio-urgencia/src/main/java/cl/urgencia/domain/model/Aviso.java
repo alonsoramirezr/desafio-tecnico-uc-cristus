@@ -16,4 +16,9 @@ public record Aviso(String tipo, Instant hora, String detalle, List<String> paci
     public static Aviso de(Alerta alerta) {
         return new Aviso(alerta.tipo().name(), alerta.hora(), alerta.detalle(), alerta.pacienteIds());
     }
+
+    /** El box llegó: se avisa en vivo, pero no es una alerta (D58). */
+    public static Aviso boxAsignado(Instant hora, String pacienteId, String box) {
+        return new Aviso("BOX_ASIGNADO", hora, box + " asignado a " + pacienteId, List.of(pacienteId));
+    }
 }

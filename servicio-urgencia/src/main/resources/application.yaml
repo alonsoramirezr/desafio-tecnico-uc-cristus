@@ -52,3 +52,18 @@ urgencia:
   avisos:
     cada: 1s
     latido: 15s
+  # Cómo se llama a camas: tiempo máximo por llamada, 3 intentos con sus pausas, y la pausa compartida de las personas
+  # pendientes, que se duplica hasta la máxima. reserva es cuánto se aparta una solicitud mientras se llama; si el
+  # servicio se cae, otro la retoma después. rapido divide los tiempos por 10 para la demo (spec.md, FR14, D-4 y D64).
+  camas:
+    url: http://localhost:8081
+    tiempo-maximo: 3s
+    intentos: 3
+    pausas-entre-intentos: 500ms, 1s
+    pausa-inicial: 5s
+    pausa-maxima: 60s
+    reserva: 15s
+    rapido: false
+    procesador:
+      activo: true
+      cada: 200ms

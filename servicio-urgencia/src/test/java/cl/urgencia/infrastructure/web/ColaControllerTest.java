@@ -68,7 +68,8 @@ class ColaControllerTest extends PruebaConPostgres {
                          "personas": [{"paciente_id": "PAC-201", "categoria_original": 3,
                     "categoria_efectiva": 3, "escalada": false, "motivo": null,
                     "hora_llegada": "2026-12-16T06:00:00-03:00", "hora_triage": "2026-12-16T06:12:00-03:00",
-                    "espera_min": 60, "excedio_objetivo": false}]}""", JsonCompareMode.STRICT));
+                    "espera_min": 60, "excedio_objetivo": false,
+                    "solicitud_box": null}]}""", JsonCompareMode.STRICT));
         consultar("/api/v1/cola?en=2026-12-16T07:13")
                 .andExpect(jsonPath("$.personas[0].espera_min").value(61))
                 .andExpect(jsonPath("$.personas[0].excedio_objetivo").value(true));
@@ -84,20 +85,24 @@ class ColaControllerTest extends PruebaConPostgres {
                    {"paciente_id": "PAC-103", "categoria_original": 2,
                     "categoria_efectiva": 2, "escalada": false, "motivo": null,
                     "hora_llegada": "2026-12-16T10:15:00-03:00", "hora_triage": "2026-12-16T10:20:00-03:00",
-                    "espera_min": 45, "excedio_objetivo": true},
+                    "espera_min": 45, "excedio_objetivo": true,
+                    "solicitud_box": null},
                    {"paciente_id": "PAC-104", "categoria_original": 4,
                     "categoria_efectiva": 3, "escalada": true,
                     "motivo": "escalada de C4 a C3: espera 245 min > 2 x 120 min",
                     "hora_llegada": "2026-12-16T06:55:00-03:00", "hora_triage": "2026-12-16T07:00:00-03:00",
-                    "espera_min": 245, "excedio_objetivo": true},
+                    "espera_min": 245, "excedio_objetivo": true,
+                    "solicitud_box": null},
                    {"paciente_id": "PAC-101", "categoria_original": 3,
                     "categoria_efectiva": 3, "escalada": false, "motivo": null,
                     "hora_llegada": "2026-12-16T09:55:00-03:00", "hora_triage": "2026-12-16T10:00:00-03:00",
-                    "espera_min": 65, "excedio_objetivo": true},
+                    "espera_min": 65, "excedio_objetivo": true,
+                    "solicitud_box": null},
                    {"paciente_id": "PAC-102", "categoria_original": 4,
                     "categoria_efectiva": 4, "escalada": false, "motivo": null,
                     "hora_llegada": "2026-12-16T10:00:00-03:00", "hora_triage": "2026-12-16T10:05:00-03:00",
-                    "espera_min": 60, "excedio_objetivo": false}
+                    "espera_min": 60, "excedio_objetivo": false,
+                    "solicitud_box": null}
                  ]}""", JsonCompareMode.STRICT));
     }
 
