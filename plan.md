@@ -27,7 +27,7 @@ Son dos programas en el mismo repositorio: el servicio de urgencia y el simulado
 
 | Elemento | Elección | Motivo |
 |---|---|---|
-| Lenguaje | Java 21 | Los tipos cerrados (`sealed`) obligan a tratar cada tipo de evento, y los hilos virtuales simplifican las esperas |
+| Lenguaje | Java 21 | Los tipos cerrados (`sealed`) y los `switch` exhaustivos obligan a tratar cada caso: cada tipo de evento, cada resultado y cada respuesta a un pedido de box. Los hilos virtuales que se mencionaban al planificar no se usaron (revisión del hito 6) |
 | Framework | Spring Boot 4.2.0 | API, avisos en vivo, tareas periódicas y transacciones ya integradas |
 | Base de datos | PostgreSQL | Transacciones y bloqueos que permiten más de una instancia |
 | Acceso a datos | JPA, con SQL a mano en lo delicado | Menos código en lo simple, y lo que evita duplicados queda a la vista |
