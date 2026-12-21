@@ -131,9 +131,9 @@ Reemplaza la memoria por PostgreSQL. Las pruebas del hito 1 deben seguir pasando
 
 ## Hito 6: entrega
 
-- [ ] **T31.** Docker Compose con la base y los dos programas. — F3, H1, H4
-  - *Verificación:* un comando levanta todo, y se apaga y enciende camas sin afectar la cola; la base no es accesible desde fuera de Docker.
-- [ ] **T32.** README: modelo de estados, decisiones, cómo ejecutar, uso de IA y respuesta de la defensa. — entregables del enunciado
+- [x] **T31.** Docker Compose con la base y los dos programas. — F3, H1, H4
+  - *Verificación:* un comando levanta todo, y se apaga y enciende camas sin afectar la cola; la base y los programas solo son accesibles desde este computador (D66 y D67).
+- [x] **T32.** README: modelo de estados, decisiones, cómo ejecutar, uso de IA y respuesta de la defensa. — entregables del enunciado
   - *Verificación:* Alonso sigue las instrucciones y confirma que el relato es suyo.
-- [ ] **T33.** Revisión final desde una copia limpia del repositorio. — CA1 a CA9
+- [x] **T33.** Revisión final desde una copia limpia del repositorio. — CA1 a CA9
   - *Verificación:* todas las pruebas pasan y cada FR tiene al menos una.

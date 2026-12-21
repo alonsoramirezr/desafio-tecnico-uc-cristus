@@ -1,0 +1,16 @@
+# Solo el código y la configuración de construcción entran a la imagen (spec.md, D68).
+**/build/
+.gradle/
+.kotlin/
+.git/
+.github/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+# Secretos y datos locales (plan.md, H4, y spec.md, D53)
+.env
+.env.*
+*.env
+datos/
+**/datos/

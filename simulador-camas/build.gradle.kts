@@ -2,6 +2,6 @@ group = "cl.camas"
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-validation")
-    // Solo las anotaciones que describen la API, igual que en servicio-urgencia.
-    implementation("io.swagger.core.v3:swagger-annotations:3.0.0")
+    // Genera /v3/api-docs y /swagger-ui.html a partir de las anotaciones de los controladores (spec.md, D70).
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0")
 }

@@ -27,7 +27,7 @@ Son dos programas en el mismo repositorio: el servicio de urgencia y el simulado
 
 | Elemento | Elección | Motivo |
 |---|---|---|
-| Lenguaje | Java 21 | Los tipos cerrados (`sealed`) obligan a tratar cada tipo de evento, y los hilos virtuales simplifican las esperas |
+| Lenguaje | Java 21 | Los tipos cerrados (`sealed`) y los `switch` exhaustivos obligan a tratar cada caso: cada tipo de evento, cada resultado y cada respuesta a un pedido de box. Los hilos virtuales que se mencionaban al planificar no se usaron en el programa: pedir box responde 202 sin esperar (D19) y camas se llama de a una (D20), así que nunca hay muchas esperas bloqueantes a la vez. Solo una prueba de avisos en vivo los usa (revisión del hito 6) |
 | Framework | Spring Boot 4.2.0 | API, avisos en vivo, tareas periódicas y transacciones ya integradas |
 | Base de datos | PostgreSQL | Transacciones y bloqueos que permiten más de una instancia |
 | Acceso a datos | JPA, con SQL a mano en lo delicado | Menos código en lo simple, y lo que evita duplicados queda a la vista |
@@ -223,7 +223,7 @@ Las decisiones tomadas figuran como **Aprobada**. Alonso decidió cada punto, y 
 | G4 | ¿En qué lenguaje se configura Gradle? | Kotlin, Groovy | No lo definía | **Aprobada: Kotlin** |
 | G5 | ¿Qué versión de Spring Boot? | La estable con soporte vigente, otra | Spring Boot 4 | **Aprobada: 4.2.0** |
 | **Bloque H** | **Seguridad** (sin autenticación, fuera de alcance según el enunciado, ni autorización, que depende de ella) | | | |
-| H1 | ¿Quién puede llegar a los servicios? | Solo el mismo computador, toda la red | No lo definía | **Aprobada: solo el mismo computador.** La base de datos no se expone fuera de Docker |
+| H1 | ¿Quién puede llegar a los servicios? | Solo el mismo computador, toda la red | No lo definía | **Aprobada: solo el mismo computador.** La base de datos se publica solo en 127.0.0.1 (spec.md, D66) |
 | H2 | ¿Qué límites tienen los datos de entrada? | Tamaño y formato acotados, solo campos obligatorios | Solo campos obligatorios | **Aprobada: tamaño y formato acotados.** Códigos y boxes de hasta 50 letras, números y guiones |
 | H3 | ¿Qué se escribe en los logs y en los errores? | Solo identificadores y resultado, contenido completo | No lo definía | **Aprobada: solo identificadores y resultado** |
 | H4 | ¿Dónde va la contraseña de la base? | Archivo local sin versionar, fija en el repositorio | No lo definía | **Aprobada: archivo local sin versionar**, con un ejemplo en el repositorio |
@@ -246,7 +246,7 @@ Las decisiones tomadas figuran como **Aprobada**. Alonso decidió cada punto, y 
 | J9 | ¿Qué recibe quien envía algo que no es un evento legible? | 400 y 413, o 422 para todo | — | **Aprobada: 400** si no es JSON y **413** si supera 10 KB |
 | J10 | ¿Cómo se validan y convierten las peticiones? | DTO plano y `Result`, un DTO por tipo con mapper, clase propia que lee el JSON | Clase propia | **Aprobada: DTO plano**, con anotaciones para los datos comunes, y el dominio revisa los propios de cada tipo (T4) |
 | J11 | ¿Qué estructura y estilo de código se usan? | Los de Asteroid Alert, proyecto anterior de Alonso; otros | Paquetes `dominio`, `aplicacion`, `api` y `persistencia` | **Aprobada: los de Asteroid Alert**: `domain` (`model`, `ports`, `service`) e `infrastructure` (T4) |
-| J12 | ¿Cómo se documenta la API? | Anotaciones ahora y Swagger después, todo ahora | — | **Pedida por Alonso: anotaciones ahora** (`@Operation`, `@ApiResponses`), como en Asteroid Alert. El Swagger se genera más adelante con `springdoc` (T8) |
+| J12 | ¿Cómo se documenta la API? | Anotaciones ahora y Swagger después, todo ahora | — | **Pedida por Alonso: anotaciones ahora** (`@Operation`, `@ApiResponses`), como en Asteroid Alert. El Swagger se genera con `springdoc` en el hito 6 (spec.md, D70) |
 | J13 | ¿Cómo se versiona la API? | En la ruta, en un encabezado, sin versión | Sin versión | **Pedida por Alonso: en la ruta**, con `/api/v1`. No aplica al simulador, cuyas rutas define el archivo entregado (T8) |
 
 ## 8. Riesgos
@@ -282,6 +282,32 @@ Las decisiones tomadas figuran como **Aprobada**. Alonso decidió cada punto, y 
 | Simulador | FR23, FR24, FR25 |
 | Registro, métricas y logs | FR26, FR27, FR38 |
 | Seguridad básica | FR36, FR37 |
+
+### Prueba de cada requisito (T33)
+
+| Requisitos | Pruebas que los cubren |
+|---|---|
+| FR1, FR2 | `EventoTest`, `EventoRequestTest`, `EventoControllerTest` |
+| FR3 | `TransaccionTest`, `EventoControllerTest` (repetidos y `event_id` reutilizado) |
+| FR4, FR5, FR28 | `TablaDeEstadosTest`, `ColaControllerTest` (CA4) |
+| FR6 | `HistorialYAtrasosTest` |
+| FR7 | `TiemposObjetivoTest` |
+| FR8, FR9 | `ColaTest`, `PersonaEnColaTest`, `ColaControllerTest` (CA1 y CA7) |
+| FR10, FR11 | `EscalamientoTest`, `ColaControllerTest` (CA2) |
+| FR12, FR29 | `HistorialYAtrasosTest`, `RelojRealTest`, `RevisionPeriodicaTest` |
+| FR13, FR35 | `SolicitudServiceImplTest`, `AsignacionControllerTest` |
+| FR14, FR15, FR16 | `ProcesadorSolicitudesTest` (CA5), `CamasHttpTest`, `CaidaDeCamasTest` |
+| FR17, FR31, FR33, FR34 | `ProcesadorSolicitudesTest` (CA6), `AsignacionControllerTest` |
+| FR18 | `ProcesadorSolicitudesTest`, `CaidaDeCamasTest` (CA9) |
+| FR19 | `AsignacionControllerTest` (la cola responde mientras camas demora) |
+| FR20, FR30 | `ProcesadorSolicitudesTest` (liberaciones) |
+| FR21, FR22 | `ReglaSaturacionTest`, `AlertaControllerTest`, `DiaCompletoTest` (CA8) |
+| FR32 | `AvisosEnVivoTest`, `AvisosEnPostgresTest`, `AvisoServiceImplTest` |
+| FR23, FR24, FR25 | `SimuladorCamasTest`, `AzarTest`, `CamasControllerTest` |
+| FR26 | `HistorialYAtrasosTest`, `PersonaServiceImplTest`, `PersonaControllerTest` |
+| FR27 | `MetricasServiceImplTest`, `AsignacionControllerTest` |
+| FR36, FR37 | `EventoRequestTest`, `EventoControllerTest`, `GlobalExceptionHandlerTest` |
+| FR38 | `EventoControllerTest`, `AsignacionControllerTest` (líneas del log) |
 
 ## 11. Partes cuya lógica define Alonso
 
